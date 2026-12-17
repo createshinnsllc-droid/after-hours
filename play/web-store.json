@@ -1,0 +1,29 @@
+{
+  "verifyUrl": "",
+  "ads": {
+    "provider": "sponsor-preview",
+    "adsensePublisherId": "",
+    "admobAppId": "",
+    "sponsorLabel": "After Hours Sponsor Spot",
+    "countdownSec": 5
+  },
+  "prizes": {
+    "enabled": true,
+    "weeklyPoolUsd": 25,
+    "prizeLabel": "$25 Digital Gift Card",
+    "claimWebhookUrl": "",
+    "rulesUrl": "../rules.html"
+  },
+  "products": [
+    { "key": "chrome", "id": "com.createshinns.afterhours.liquidchrome", "price": "$2.99", "name": "Liquid Chrome", "detail": "Holographic daubs, iridescent frame & platinum caller ring.", "period": "", "url": "" },
+    { "key": "starter", "id": "com.createshinns.afterhours.starter", "price": "$1.99", "name": "Opening Night Pack", "detail": "250 gems, full tickets, 3 chips & 3 shields.", "period": "", "url": "" },
+    { "key": "ticketrefill", "id": "com.createshinns.afterhours.ticketrefill", "price": "$0.99", "name": "Ticket Refill", "detail": "Fill your nightly tickets right now.", "period": "", "url": "" },
+    { "key": "gems60", "id": "com.createshinns.afterhours.gems60", "price": "$0.99", "name": "Pocket of Ice", "detail": "60 gems", "period": "", "url": "" },
+    { "key": "gems330", "id": "com.createshinns.afterhours.gems330", "price": "$4.99", "name": "Stack of Ice", "detail": "330 gems", "period": "", "url": "" },
+    { "key": "gems700", "id": "com.createshinns.afterhours.gems700", "price": "$9.99", "name": "Bag of Ice", "detail": "700 gems", "period": "", "url": "" },
+    { "key": "gems1500", "id": "com.createshinns.afterhours.gems1500", "price": "$19.99", "name": "Case of Ice", "detail": "1,500 gems", "period": "", "url": "" },
+    { "key": "gems4000", "id": "com.createshinns.afterhours.gems4000", "price": "$49.99", "name": "Vault of Ice", "detail": "4,000 gems", "period": "", "url": "" },
+    { "key": "backstage", "id": "com.createshinns.afterhours.backstage", "price": "$4.99", "name": "Backstage Pass", "detail": "Unlock the gold season track.", "period": "", "url": "" },
+    { "key": "vip", "id": "com.createshinns.afterhours.vip.monthly", "price": "$6.99", "name": "VIP Lounge", "detail": "8 max tickets, 8-min refills & +25 daily gems.", "period": "month", "url": "" }
+  ]
+}

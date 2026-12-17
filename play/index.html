@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>After Hours: Heist — Neon Crime-City Board Rush</title>
+  <meta name="description" content="Neon heist board rush for the night shift. Match the call, mark the 5x5 grid, hit five in a row and pull the score. Five districts, crew skills, nightly cuts and a season pass.">
+  <meta name="theme-color" content="#0b0714">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="After Hours">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dm-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=63">
+  <link rel="stylesheet" href="night.css?v=63">
+  <link rel="stylesheet" href="crew.css?v=63">
+  <link rel="stylesheet" href="vault.css?v=63">
+  <link rel="stylesheet" href="heist.css?v=63">
+  <link rel="stylesheet" href="hooks.css?v=63">
+  <link rel="stylesheet" href="arcade.css?v=63">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="stage-lights"><i></i><i></i><i></i><i></i></div>
+    <span class="backdrop__word">NEON</span>
+    <span class="backdrop__dots"></span>
+  </div>
+  <div class="city-canvas" aria-hidden="true"><i></i><i></i><b></b><b></b></div>
+  <div class="siren-edge" id="sirenEdge" aria-hidden="true"></div>
+  <div class="call-vignette" id="callVignette" aria-hidden="true"></div>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect>
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+    </symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24">
+      <path d="M4 20V11"></path>
+      <path d="M10 20V4"></path>
+      <path d="M16 20v-6"></path>
+      <path d="M22 20H2"></path>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2"></circle>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7"></path>
+      <path d="M19 6a8.5 8.5 0 0 1 0 12"></path>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+      <path d="m16 9.5 5 5M21 9.5l-5 5"></path>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <path d="M12 15V3"></path>
+      <path d="m7 8 5-5 5 5"></path>
+      <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path>
+    </symbol>
+    <symbol id="i-print" viewBox="0 0 24 24">
+      <path d="M6 9V3h12v6"></path>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+      <rect x="6" y="14" width="12" height="7" rx="1"></rect>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9.6 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.6 2.1-2.6 3.8"></path>
+      <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4 12.5l5 5L20 6.5"></path>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m9 5 7 7-7 7"></path>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12"></path>
+      <path d="m7 10 5 5 5-5"></path>
+      <path d="M5 21h14"></path>
+    </symbol>
+    <symbol id="i-install" viewBox="0 0 24 24">
+      <rect x="6" y="2.5" width="12" height="19" rx="3"></rect>
+      <path d="M12 7v7"></path>
+      <path d="m9 11 3 3 3-3"></path>
+      <path d="M10.5 18.5h3"></path>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24">
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"></path>
+      <path d="M3 4v5h5"></path>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 2.5l2.4 6.4 6.6 2.4-6.6 2.4L12 20l-2.4-6.3L3 11.3l6.6-2.4z"></path>
+    </symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24">
+      <path d="M5 8h14l-1.2 12.5H6.2L5 8Z"></path>
+      <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
+    </symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24">
+      <path d="M3 8.5A2.5 2.5 0 0 0 5.5 6h13A2.5 2.5 0 0 0 21 8.5a3.5 3.5 0 0 0 0 7A2.5 2.5 0 0 0 18.5 18h-13A2.5 2.5 0 0 0 3 15.5a3.5 3.5 0 0 0 0-7Z"></path>
+      <path d="M9 7v10"></path>
+    </symbol>
+
+    <!-- The Job: hand-drawn neon line icons -->
+    <symbol id="job-score" viewBox="0 0 24 24">
+      <path d="M6 9h12l-1 10.5H7L6 9Z"></path>
+      <path d="M9 9V7a3 3 0 0 1 6 0v2"></path>
+      <path d="M12 12v5M10.3 13.2h3a1.3 1.3 0 0 1 0 2.6h-2.6"></path>
+    </symbol>
+    <symbol id="job-cash" viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="11" rx="2"></rect>
+      <circle cx="12" cy="12.5" r="2.2"></circle>
+      <path d="M6 10h1M17 15h1"></path>
+    </symbol>
+    <symbol id="job-diamonds" viewBox="0 0 24 24">
+      <path d="M4 9l3-4h10l3 4-8 11-8-11Z"></path>
+      <path d="M4 9h16M8 5l4 15 4-15"></path>
+    </symbol>
+    <symbol id="job-toolbox" viewBox="0 0 24 24">
+      <rect x="3" y="8" width="18" height="11" rx="2"></rect>
+      <path d="M9 8V6h6v2M10 13h4"></path>
+    </symbol>
+    <symbol id="job-van" viewBox="0 0 24 24">
+      <path d="M3 7h12l4 5v5H3V7Z"></path>
+      <path d="M14 8v4h4M7 17v2M17 17v2"></path>
+      <circle cx="7" cy="17" r="1.7"></circle>
+      <circle cx="17" cy="17" r="1.7"></circle>
+    </symbol>
+    <symbol id="job-bike" viewBox="0 0 24 24">
+      <circle cx="6" cy="17" r="3"></circle>
+      <circle cx="18" cy="17" r="3"></circle>
+      <path d="M6 17l4-7h5l3 7M10 10h5M9 7h3"></path>
+    </symbol>
+    <symbol id="job-cruiser" viewBox="0 0 24 24">
+      <path d="M4 14l1.5-5h13l1.5 5v4H4v-4Z"></path>
+      <path d="M7 9l2-3h6l2 3M6 15h2M16 15h2"></path>
+      <circle cx="7" cy="18" r="1.5"></circle>
+      <circle cx="17" cy="18" r="1.5"></circle>
+    </symbol>
+    <symbol id="job-chopper" viewBox="0 0 24 24">
+      <path d="M3 7h18M12 7v6M5 13h10l3 3H7l-2-3Z"></path>
+      <path d="M16 16l4 2M16 16l4-1"></path>
+      <circle cx="9" cy="15" r="2"></circle>
+    </symbol>
+    <symbol id="job-mask" viewBox="0 0 24 24">
+      <path d="M3 9c2-2 4-2 5 0l4 2 4-2c1-2 3-2 5 0 0 4-2 7-5 6l-4-2-4 2c-3 1-5-2-5-6Z"></path>
+      <circle cx="8" cy="11" r="1.2"></circle>
+      <circle cx="16" cy="11" r="1.2"></circle>
+    </symbol>
+    <symbol id="job-shades" viewBox="0 0 24 24">
+      <path d="M3 8h8l1 4-2 3H5L3 8ZM21 8h-8l-1 4 2 3h5l3-7Z"></path>
+      <path d="M11 9h2"></path>
+    </symbol>
+    <symbol id="job-gloves" viewBox="0 0 24 24">
+      <path d="M8 20v-8l-2-3 2-2 2 2V6a1.8 1.8 0 0 1 3.6 0V5a1.8 1.8 0 0 1 3.6 0v2a1.8 1.8 0 0 1 3 1.4V20H8Z"></path>
+      <path d="M13.2 7v5M16.8 7v5"></path>
+    </symbol>
+    <symbol id="job-flashlight" viewBox="0 0 24 24">
+      <path d="M9 3h6l1 4-2 2v11H8V9L6 7l3-4Z"></path>
+      <path d="M5 5 3 3M19 5l2-2M10 9h4"></path>
+    </symbol>
+    <symbol id="job-map" viewBox="0 0 24 24">
+      <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"></path>
+      <path d="M9 3v16M15 6v15"></path>
+    </symbol>
+    <symbol id="job-scanner" viewBox="0 0 24 24">
+      <rect x="7" y="3" width="10" height="18" rx="2"></rect>
+      <path d="M10 3V1M10 7h4M10 10h4"></path>
+      <circle cx="12" cy="15" r="2"></circle>
+    </symbol>
+    <symbol id="job-keys" viewBox="0 0 24 24">
+      <circle cx="8" cy="8" r="3"></circle>
+      <path d="M10.5 10.5 20 20M16 16l3-3M18 18l2-2"></path>
+    </symbol>
+    <symbol id="job-charge" viewBox="0 0 24 24">
+      <path d="M13 2 5 14h6l-1 8 9-13h-6l1-7Z"></path>
+    </symbol>
+    <symbol id="job-door" viewBox="0 0 24 24">
+      <rect x="5" y="3" width="14" height="18" rx="1"></rect>
+      <circle cx="15" cy="12" r="1"></circle>
+      <path d="M8 21v-2h8v2"></path>
+    </symbol>
+    <symbol id="job-bank" viewBox="0 0 24 24">
+      <path d="M3 9l9-6 9 6H3ZM5 10v7M9 10v7M15 10v7M19 10v7M3 20h18M4 17h16"></path>
+    </symbol>
+    <symbol id="job-terminal" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+      <path d="M10 16v3M14 16v3M8 21h8M7 8h5"></path>
+    </symbol>
+    <symbol id="job-briefcase" viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+      <path d="M9 7V5h6v2M10 12h4"></path>
+    </symbol>
+    <symbol id="job-armor" viewBox="0 0 24 24">
+      <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"></path>
+      <path d="M12 8v6M9 11h6"></path>
+    </symbol>
+    <symbol id="job-boat" viewBox="0 0 24 24">
+      <path d="M3 14h18l-2 5H5l-2-5ZM12 4v10M12 4l5 8h-5"></path>
+      <path d="M5 21h14"></path>
+    </symbol>
+    <symbol id="job-palm" viewBox="0 0 24 24">
+      <path d="M11 21c0-6 1-10 4-13M15 8c-3-3-6-3-9 0M15 8c3-3 6-2 8 1M15 8c1-4 4-5 7-4M15 8c-4-1-7 1-8 4"></path>
+      <path d="M5 21h14"></path>
+    </symbol>
+    <symbol id="job-martini" viewBox="0 0 24 24">
+      <path d="M4 4h16l-8 9-8-9ZM12 13v7M8 20h8"></path>
+      <circle cx="17" cy="7" r="1"></circle>
+    </symbol>
+    <symbol id="job-slots" viewBox="0 0 24 24">
+      <rect x="5" y="3" width="14" height="18" rx="2"></rect>
+      <rect x="7" y="6" width="10" height="5" rx="1"></rect>
+      <path d="M19 8l2-3M9 15h2M13 15h2M9 18h2M13 18h2"></path>
+    </symbol>
+    <symbol id="job-cards" viewBox="0 0 24 24">
+      <rect x="4" y="5" width="8" height="13" rx="1" transform="rotate(-8 8 11)"></rect>
+      <rect x="12" y="4" width="8" height="13" rx="1" transform="rotate(8 16 10)"></rect>
+      <path d="M8 9v3M14 9v3"></path>
+    </symbol>
+    <symbol id="job-siren" viewBox="0 0 24 24">
+      <path d="M6 16a6 6 0 0 1 12 0v3H6v-3Z"></path>
+      <path d="M4 19h16M4 8 2 6M20 8l2-2M12 3v3"></path>
+    </symbol>
+    <symbol id="job-cap" viewBox="0 0 24 24">
+      <path d="M4 14a8 8 0 0 1 16 0v2H4v-2Z"></path>
+      <path d="M4 16h11c3 0 4 1 4 3H3M12 4v2"></path>
+    </symbol>
+    <symbol id="job-crate" viewBox="0 0 24 24">
+      <path d="M4 7l8-4 8 4v10l-8 4-8-4V7ZM4 7l8 4 8-4M12 11v10"></path>
+      <path d="M8 9v6M16 9v6"></path>
+    </symbol>
+    <symbol id="job-hook" viewBox="0 0 24 24">
+      <path d="M6 3v8a5 5 0 0 0 10 0V8"></path>
+      <path d="M16 8c0-3 4-3 4 0M4 3h4"></path>
+    </symbol>
+    <symbol id="job-fuel" viewBox="0 0 24 24">
+      <path d="M6 7h10l3 4v9H6V7ZM9 7V5h5v2M19 11h2M9 12v4"></path>
+    </symbol>
+    <symbol id="job-toast" viewBox="0 0 24 24">
+      <path d="M5 4h5l2 6 2-6h5l-2 8h-3l-1 6h-2l-1-6H7L5 4Z"></path>
+      <path d="M7 7h2M16 7h2"></path>
+    </symbol>
+
+    <!-- Deck marks -->
+    <symbol id="deck-count" viewBox="0 0 24 24">
+      <path d="M5 8a7 7 0 0 1 14 0v8a7 7 0 0 1-14 0V8Z"></path>
+      <path d="M5 12h14M8 5v14M16 5v14"></path>
+      <circle cx="12" cy="16" r="1.1" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="deck-grill" viewBox="0 0 24 24">
+      <path d="M12 21c-5 0-8-3-8-7 0-4 4-6 5-10 2 2 2 4 2 6 2-2 3-4 3-7 4 3 6 7 6 11 0 4-3 7-8 7Z"></path>
+      <path d="M9 18c-1-2 1-3 2-5 1 2 3 3 2 5"></path>
+    </symbol>
+    <symbol id="deck-shapes" viewBox="0 0 24 24">
+      <circle cx="7" cy="7" r="3.5"></circle>
+      <path d="M17 3l4 7h-8l4-7Z"></path>
+      <rect x="4" y="14" width="8" height="7" rx="1"></rect>
+      <path d="M14 16l3 5 3-5"></path>
+    </symbol>
+    <symbol id="deck-function" viewBox="0 0 24 24">
+      <path d="M3 9c2-2 4-2 5 0l4 2 4-2c1-2 3-2 5 0 0 4-2 7-5 6l-4-2-4 2c-3 1-5-2-5-6Z"></path>
+      <circle cx="8" cy="11" r="1.2"></circle>
+      <circle cx="16" cy="11" r="1.2"></circle>
+    </symbol>
+
+    <!-- Corner Kitchen: hand-drawn neon diner icons -->
+    <symbol id="grill-burger" viewBox="0 0 24 24">
+      <path d="M4 9c.4-3 3.6-5 8-5s7.6 2 8 5H4Z"></path>
+      <path d="M4 12h16M4 15h16"></path>
+      <path d="M5 18c1.2-1.4 2.4-1.4 3.6 0s2.4 1.4 3.6 0 2.4-1.4 3.6 0 2.4 1.4 3.2 0"></path>
+    </symbol>
+    <symbol id="grill-hotdog" viewBox="0 0 24 24">
+      <path d="M3 9c0-2 2-3.5 4.5-3.5h9C19 5.5 21 7 21 9s-2 3.5-4.5 3.5h-9C5 12.5 3 11 3 9Z"></path>
+      <path d="M6 9.5h12M8 8c1.5 1 3 1 4.5 0M12.5 11c1.5-1 3-1 4.5 0"></path>
+      <path d="M3 16c2-1 4 1 6 0s4 1 6 0 4 1 6 0"></path>
+    </symbol>
+    <symbol id="grill-chicken" viewBox="0 0 24 24">
+      <path d="M9.5 5.5c3-2.5 7.5-.5 7.5 3.5 0 2.4-1.5 4.2-3.5 5L8 20l-4-4 6-5.5c.8-2 1.7-3.8 3.5-5Z"></path>
+      <path d="M8 6 6 4M11 4l.5-2"></path>
+    </symbol>
+    <symbol id="grill-ribs" viewBox="0 0 24 24">
+      <path d="M3 8c5-4 13-4 18 0v4c-5-2-13-2-18 0V8Z"></path>
+      <path d="M6 11v7M10 11v8M14 11v8M18 11v7M4 20h16"></path>
+      <path d="M3 8c5-2 13-2 18 0"></path>
+    </symbol>
+    <symbol id="grill-steak" viewBox="0 0 24 24">
+      <path d="M5 6c3-2 8-2 11 1 3 2 4 7 2 10-3 3-8 2-11 0-3-2-4-7-2-11Z"></path>
+      <path d="M8 9c2 0 3 1 4 2M14 8c0 2 1 3 3 4M9 15c1-1 2-1 3 0"></path>
+    </symbol>
+    <symbol id="grill-pizza" viewBox="0 0 24 24">
+      <path d="M3 5h18L12 21 3 5Z"></path>
+      <path d="M5 7c4 2 10 2 14 0"></path>
+      <circle cx="9" cy="11" r="1.2"></circle>
+      <circle cx="14" cy="12" r="1.2"></circle>
+      <circle cx="11" cy="16" r="1"></circle>
+    </symbol>
+    <symbol id="grill-taco" viewBox="0 0 24 24">
+      <path d="M3 11c0-4 4-7 9-7s9 3 9 7v4c0 2-2 4-4 4H7c-2 0-4-2-4-4v-4Z"></path>
+      <path d="M4 11c2 2 4 3 8 3s6-1 8-3"></path>
+      <path d="M7 8l2 2M12 7v3M17 8l-2 2M8 16h8"></path>
+    </symbol>
+    <symbol id="grill-burrito" viewBox="0 0 24 24">
+      <path d="M6 4c4-2 8 0 10 4l4 8-8 5-5-4-4-7 3-6Z"></path>
+      <path d="M7 6c3 1 5 3 7 6M5 10l4 2M8 16l4 2"></path>
+    </symbol>
+    <symbol id="grill-fries" viewBox="0 0 24 24">
+      <path d="M6 9h12l-2 11H8L6 9Z"></path>
+      <path d="M8 9V5M11 9V3M14 9V5M17 9V4M8 13h8M9 17h6"></path>
+    </symbol>
+    <symbol id="grill-popcorn" viewBox="0 0 24 24">
+      <path d="M5 9h14l-2 12H7L5 9Z"></path>
+      <path d="M8 9V5M12 9V4M16 9V6M6 13h12"></path>
+      <circle cx="8" cy="6" r="2"></circle>
+      <circle cx="13" cy="4" r="2"></circle>
+      <circle cx="17" cy="6" r="2"></circle>
+    </symbol>
+    <symbol id="grill-corn" viewBox="0 0 24 24">
+      <path d="M12 3c3 0 5 4 5 9s-2 9-5 9-5-4-5-9 2-9 5-9Z"></path>
+      <path d="M9 6l3 2 3-2M9 10l3 2 3-2M9 14l3 2 3-2M6 6C3 8 3 12 5 14M18 6c3 2 3 6 1 8"></path>
+    </symbol>
+    <symbol id="grill-melon" viewBox="0 0 24 24">
+      <path d="M3 9c2-4 16-4 18 0l-9 12L3 9Z"></path>
+      <path d="M3 9h18M7 12l5 7 5-7"></path>
+      <circle cx="9" cy="10" r=".7" fill="currentColor" stroke="none"></circle>
+      <circle cx="15" cy="10" r=".7" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="grill-lemon" viewBox="0 0 24 24">
+      <path d="M4 13c0-4 4-7 9-7s8 3 8 7-4 7-9 7-8-3-8-7Z"></path>
+      <path d="M15 5c1-2 3-2 5-1-1 2-3 3-5 1ZM8 10h8M9 13h6"></path>
+    </symbol>
+    <symbol id="grill-soda" viewBox="0 0 24 24">
+      <path d="M6 8h10l-1 12H7L6 8Z"></path>
+      <path d="M9 8V4h4l5 4M13 7l6-5M8 12h6M8 16h6"></path>
+    </symbol>
+    <symbol id="grill-beer" viewBox="0 0 24 24">
+      <path d="M5 7h11v13H5V7Z"></path>
+      <path d="M16 10h3v6h-3M5 10H3v6h2M8 4h5v3M8 10v7M11 10v7"></path>
+    </symbol>
+    <symbol id="grill-cheers" viewBox="0 0 24 24">
+      <path d="M3 8h7v10H3V8ZM5 5h3v3M14 8h7v10h-7V8ZM16 5h3v3"></path>
+      <path d="M10 10l4 1M10 13l4 1M10 16l4 1"></path>
+    </symbol>
+    <symbol id="grill-ice" viewBox="0 0 24 24">
+      <path d="M4 6l5-2 5 2v6l-5 2-5-2V6Z"></path>
+      <path d="M4 6l5 2 5-2M9 8v6"></path>
+      <path d="M12 12l4-1 4 2v6l-4 2-4-2v-7Z"></path>
+      <path d="M12 12l4 2 4-1M16 14v6"></path>
+    </symbol>
+    <symbol id="grill-salad" viewBox="0 0 24 24">
+      <path d="M3 12h18c0 5-4 8-9 8s-9-3-9-8Z"></path>
+      <path d="M6 11c-2-3-1-5 1-6 1 2 2 4 2 6M12 11c-1-4 1-7 3-7 0 3-1 5-2 7M17 11c2-2 3-5 1-6-2 1-2 3-2 6M8 16h8"></path>
+    </symbol>
+    <symbol id="grill-shrimp" viewBox="0 0 24 24">
+      <path d="M8 6c4-2 8 0 8 4 0 2-2 4-4 4s-3-2-3-3 1-2 2-2 2 1 2 2"></path>
+      <path d="M8 6 5 4M8 6 6 9M11 14c-2 1-4 3-3 6"></path>
+      <circle cx="14" cy="7" r=".7" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="grill-donut" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"></circle>
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M5 10c2 2 3-1 5 1s3-1 4 1 3 0 5-2"></path>
+    </symbol>
+    <symbol id="grill-cake" viewBox="0 0 24 24">
+      <path d="M4 12h16v8H4v-8Z"></path>
+      <path d="M4 12c2-2 4 2 6 0s4 2 6 0 4 2 4 0M9 12V8h6v4M12 4v2"></path>
+    </symbol>
+    <symbol id="grill-pie" viewBox="0 0 24 24">
+      <path d="M3 12h18c0 5-4 8-9 8s-9-3-9-8Z"></path>
+      <path d="M5 12c1 3 3 5 7 5s6-2 7-5M8 12v5M12 12v6M16 12v5"></path>
+    </symbol>
+    <symbol id="grill-icecream" viewBox="0 0 24 24">
+      <path d="M7 11 12 21l5-10H7Z"></path>
+      <path d="M8 11c-2-2-1-5 1-6 1-2 4-2 5 0 3 0 4 3 2 6H8Z"></path>
+      <path d="M8 14h8M9 17h6"></path>
+    </symbol>
+    <symbol id="grill-coffee" viewBox="0 0 24 24">
+      <path d="M5 8h11v10H5V8Z"></path>
+      <path d="M16 10h3v5h-3M4 21h14M8 5c-1-1 1-2 0-3M12 5c-1-1 1-2 0-3"></path>
+    </symbol>
+    <symbol id="grill-juice" viewBox="0 0 24 24">
+      <path d="M7 7h10l-2 13H9L7 7Z"></path>
+      <path d="M13 7 17 3M9 11h6M9 15h6"></path>
+      <circle cx="17" cy="4" r="2"></circle>
+    </symbol>
+    <symbol id="grill-pour" viewBox="0 0 24 24">
+      <path d="M7 3h4v5l2 3v3l-3 2v5H8v-5L5 14V8l2-2V3Z"></path>
+      <path d="M5 10h8M15 14h5v6h-5v-6Z"></path>
+    </symbol>
+    <symbol id="grill-seasoning" viewBox="0 0 24 24">
+      <path d="M8 8h8l1 12H7L8 8Z"></path>
+      <path d="M9 8V5h6v3M10 3h4"></path>
+      <circle cx="10" cy="12" r=".7" fill="currentColor" stroke="none"></circle>
+      <circle cx="14" cy="12" r=".7" fill="currentColor" stroke="none"></circle>
+      <circle cx="12" cy="15" r=".7" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="grill-fire" viewBox="0 0 24 24">
+      <path d="M12 21c-5 0-8-3-8-7 0-4 4-6 5-10 2 2 2 4 2 6 2-2 3-4 3-7 4 3 6 7 6 11 0 4-3 7-8 7Z"></path>
+      <path d="M9 18c-1-2 1-3 2-5 1 2 3 3 2 5"></path>
+    </symbol>
+    <symbol id="grill-onion" viewBox="0 0 24 24">
+      <path d="M12 4c4 0 7 4 7 9s-3 8-7 8-7-3-7-8 3-9 7-9Z"></path>
+      <path d="M12 7v12M8 9c-2 2-2 6 0 8M16 9c2 2 2 6 0 8M12 4c-1-2 0-3 2-3M12 4c2-2 4-1 5 1"></path>
+    </symbol>
+    <symbol id="grill-avocado" viewBox="0 0 24 24">
+      <path d="M12 3c3 0 5 4 6 8s1 8-3 10c-4 1-7-1-8-5-1-3 0-6 2-9 1-2 2-4 3-4Z"></path>
+      <circle cx="12" cy="13" r="3"></circle>
+      <path d="M8 20c-2 0-3 1-4 2M16 20c2 0 3 1 4 2"></path>
+    </symbol>
+    <symbol id="grill-berry" viewBox="0 0 24 24">
+      <path d="M12 7c3 0 6 3 6 7 0 5-3 8-6 8s-6-3-6-8c0-4 3-7 6-7Z"></path>
+      <path d="M12 7 8 3M12 7l4-4M9 3h6"></path>
+      <circle cx="10" cy="11" r=".6" fill="currentColor" stroke="none"></circle>
+      <circle cx="14" cy="11" r=".6" fill="currentColor" stroke="none"></circle>
+      <circle cx="12" cy="14" r=".6" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="grill-pretzel" viewBox="0 0 24 24">
+      <path d="M12 21c-4 0-8-3-8-7 0-5 4-9 8-9s8 4 8 9c0 4-4 7-8 7Z"></path>
+      <path d="M12 21c-3-3-4-6-2-8 1-1 3-1 4 1 1 2 0 4-2 7Z"></path>
+      <path d="M8 4 6 2M16 4l2-2"></path>
+    </symbol>
+
+    <!-- After Hours: hand-drawn neon nightlife icons -->
+    <symbol id="party-disco" viewBox="0 0 24 24">
+      <path d="M12 2v4"></path>
+      <circle cx="12" cy="14" r="8"></circle>
+      <path d="M4 10h16M5 14h14M8 6c-2 3-2 9 0 12M16 6c2 3 2 9 0 12M12 6v12"></path>
+    </symbol>
+    <symbol id="party-music" viewBox="0 0 24 24">
+      <path d="M9 18V6l10-2v12"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="16" cy="16" r="3"></circle>
+      <path d="M9 9l10-2"></path>
+    </symbol>
+    <symbol id="party-mic" viewBox="0 0 24 24">
+      <path d="M9 3h6v7a3 3 0 0 1-6 0V3Z"></path>
+      <path d="M6 10a6 6 0 0 0 12 0M12 16v4M9 21h6"></path>
+    </symbol>
+    <symbol id="party-headphones" viewBox="0 0 24 24">
+      <path d="M4 13v-2a8 8 0 0 1 16 0v2"></path>
+      <path d="M4 12h3v7H6a2 2 0 0 1-2-2v-5ZM20 12h-3v7h1a2 2 0 0 0 2-2v-5Z"></path>
+      <path d="M7 19c2 1 3 1 5 0"></path>
+    </symbol>
+    <symbol id="party-dance" viewBox="0 0 24 24">
+      <circle cx="13" cy="4" r="2"></circle>
+      <path d="M12 7 9 12l3 3 1 5M9 12 5 9M12 10l4 2 2-3M13 15l-4 5"></path>
+    </symbol>
+    <symbol id="party-moves" viewBox="0 0 24 24">
+      <circle cx="8" cy="4" r="1.6"></circle>
+      <path d="M8 6v4l-2 3M8 10l3 2 1 5M6 9 3 10M10 8l3-1"></path>
+      <circle cx="17" cy="7" r="1.6"></circle>
+      <path d="M17 9v4l-2 3M17 13l3 2 1 4M15 12l-3 1M19 11l3-1"></path>
+    </symbol>
+    <symbol id="party-confetti" viewBox="0 0 24 24">
+      <path d="M5 4l2 3M12 3l1 4M19 5l-2 3M8 11l2 4M16 11l-1 4M4 17l3 2M19 17l-2 3"></path>
+      <circle cx="10" cy="7" r=".8" fill="currentColor" stroke="none"></circle>
+      <circle cx="15" cy="6" r=".8" fill="currentColor" stroke="none"></circle>
+      <circle cx="13" cy="14" r=".8" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="party-popper" viewBox="0 0 24 24">
+      <path d="M4 20 8 9l7 7-11 4Z"></path>
+      <path d="M13 3v3M18 5l-2 3M20 10h-3M16 14l3 2"></path>
+      <circle cx="19" cy="3" r=".8" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="party-sparkle" viewBox="0 0 24 24">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path>
+      <path d="M18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8L18 16Z"></path>
+    </symbol>
+    <symbol id="party-camera" viewBox="0 0 24 24">
+      <path d="M3 8h4l2-3h6l2 3h4v11H3V8Z"></path>
+      <circle cx="12" cy="13" r="4"></circle>
+      <path d="M18 10h1"></path>
+    </symbol>
+    <symbol id="party-toast" viewBox="0 0 24 24">
+      <path d="M4 4h5l-1 7c0 2-1 3-3 3v6M10 4h5l-1 7c0 2-1 3-3 3v6M3 20h8M16 4h4l-1 6c0 2-1 3-3 3v7M15 20h7"></path>
+      <path d="M7 7 16 6"></path>
+    </symbol>
+    <symbol id="party-bottle" viewBox="0 0 24 24">
+      <path d="M9 21V10l2-3V3h4v4l2 3v11H9Z"></path>
+      <path d="M9 13h8M10 6h6M16 3l3-2M18 5l3 1"></path>
+    </symbol>
+    <symbol id="party-candle" viewBox="0 0 24 24">
+      <path d="M8 10h8v11H8V10Z"></path>
+      <path d="M12 10V7M12 3c2 2 2 4 0 6-2-2-2-4 0-6ZM6 21h12"></path>
+    </symbol>
+    <symbol id="party-chair" viewBox="0 0 24 24">
+      <path d="M6 3v11h12V3M6 10h12M8 14v7M16 14v7M8 18h8"></path>
+    </symbol>
+    <symbol id="party-car" viewBox="0 0 24 24">
+      <path d="M3 15l2-5h14l2 5v4H3v-4Z"></path>
+      <path d="M5 10l2-4h10l2 4M6 15h2M16 15h2"></path>
+      <circle cx="7" cy="19" r="1.5"></circle>
+      <circle cx="17" cy="19" r="1.5"></circle>
+    </symbol>
+    <symbol id="party-parking" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+      <path d="M9 18V7h4a3 3 0 0 1 0 6H9"></path>
+    </symbol>
+    <symbol id="party-lights" viewBox="0 0 24 24">
+      <path d="M3 5c4 4 14 4 18 0M5 7v3M9 9v3M14 9v3M19 7v3"></path>
+      <path d="M4 10h2v2H4v-2ZM8 12h2v2H8v-2ZM13 12h2v2h-2v-2ZM18 10h2v2h-2v-2Z"></path>
+    </symbol>
+    <symbol id="party-speaker" viewBox="0 0 24 24">
+      <rect x="5" y="3" width="14" height="18" rx="2"></rect>
+      <circle cx="12" cy="9" r="3"></circle>
+      <circle cx="12" cy="16" r="2"></circle>
+      <path d="M7 5h2"></path>
+    </symbol>
+    <symbol id="party-party" viewBox="0 0 24 24">
+      <path d="M5 21 12 3l7 18H5Z"></path>
+      <path d="M8 14h8M10 8h4M12 3c-2-2-4-2-5 0M12 3c2-2 4-2 5 0"></path>
+    </symbol>
+    <symbol id="party-cards" viewBox="0 0 24 24">
+      <rect x="4" y="6" width="8" height="12" rx="1" transform="rotate(-8 8 12)"></rect>
+      <rect x="12" y="5" width="8" height="12" rx="1" transform="rotate(8 16 11)"></rect>
+      <path d="M8 9v3M14 9v3"></path>
+    </symbol>
+    <symbol id="party-dice" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+      <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle>
+      <circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle>
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+      <circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle>
+      <circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle>
+    </symbol>
+    <symbol id="party-darts" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"></circle>
+      <circle cx="12" cy="12" r="4"></circle>
+      <circle cx="12" cy="12" r="1"></circle>
+      <path d="M12 12 20 4M17 4h3v3"></path>
+    </symbol>
+    <symbol id="party-pinata" viewBox="0 0 24 24">
+      <path d="M12 3l2 4 5-1-1 5 4 2-4 3 1 5-5-1-2 4-2-4-5 1 1-5-4-3 4-2-1-5 5 1 2-4Z"></path>
+      <path d="M12 9v7M9 12h6M12 21v2M8 21l-2 2M16 21l2 2"></path>
+    </symbol>
+    <symbol id="party-gift" viewBox="0 0 24 24">
+      <rect x="3" y="9" width="18" height="11" rx="1"></rect>
+      <path d="M3 13h18M12 9v11M12 9C8 9 7 3 4 5c-2 2 2 5 8 4ZM12 9c4 0 5-6 8-4 2 2-2 5-8 4Z"></path>
+    </symbol>
+    <symbol id="party-slice" viewBox="0 0 24 24">
+      <path d="M4 6h16L12 21 4 6Z"></path>
+      <path d="M6 8c4 2 8 2 12 0"></path>
+      <circle cx="11" cy="12" r="1"></circle>
+      <circle cx="14" cy="15" r="1"></circle>
+    </symbol>
+    <symbol id="party-dizzy" viewBox="0 0 24 24">
+      <path d="M12 12c0-2 2-3 4-2s2 4 0 6-6 2-8-1-1-7 2-9 8-1 10 3"></path>
+      <path d="M4 4l.8 2.2L7 7l-2.2.8L4 10l-.8-2.2L1 7l2.2-.8L4 4ZM20 15l.6 1.4L22 17l-1.4.6L20 19l-.6-1.4L18 17l1.4-.6L20 15Z"></path>
+    </symbol>
+    <symbol id="party-moon" viewBox="0 0 24 24">
+      <path d="M15 3a9 9 0 1 0 6 15 8 8 0 0 1-6-15Z"></path>
+      <path d="M18 4l.5 1.5L20 6l-1.5.5L18 8l-.5-1.5L16 6l1.5-.5L18 4ZM20 10l.4 1.1 1.1.4-1.1.4L20 13l-.4-1.1-1.1-.4 1.1-.4L20 10Z"></path>
+    </symbol>
+    <symbol id="party-fire" viewBox="0 0 24 24">
+      <path d="M12 21c-5 0-8-3-8-7 0-4 4-6 5-10 2 2 2 4 2 6 2-2 3-4 3-7 4 3 6 7 6 11 0 4-3 7-8 7Z"></path>
+      <path d="M9 18c-1-2 1-3 2-5 1 2 3 3 2 5"></path>
+    </symbol>
+    <symbol id="party-drink" viewBox="0 0 24 24">
+      <path d="M4 5h16l-8 8-8-8ZM12 13v7M8 20h8"></path>
+      <circle cx="16" cy="7" r="1"></circle>
+      <path d="M9 5l-2-2M14 5l2-2"></path>
+    </symbol>
+    <symbol id="party-cake" viewBox="0 0 24 24">
+      <path d="M4 11h16v9H4v-9Z"></path>
+      <path d="M4 11c2-2 4 2 6 0s4 2 6 0 4 2 4 0M8 11V8h8v3M12 5V3"></path>
+    </symbol>
+    <symbol id="party-balloon" viewBox="0 0 24 24">
+      <path d="M12 3c4 0 6 3 6 7s-3 7-6 7-6-3-6-7 2-7 6-7Z"></path>
+      <path d="M12 17v2c0 2 3 2 3 4M10 19l2-2 2 2"></path>
+    </symbol>
+    <symbol id="party-ticket" viewBox="0 0 24 24">
+      <path d="M3 8h18v8H3V8Z"></path>
+      <path d="M8 8v8M3 11a1.5 1.5 0 0 1 0 2M21 11a1.5 1.5 0 0 0 0 2M12 10h4M12 13h3"></path>
+    </symbol>
+
+    <!-- Signals: hand-drawn neon shape icons with colour tones -->
+    <symbol id="shape-star" viewBox="0 0 24 24">
+      <path d="M12 3l2.3 5.7 6.2.3-4.6 4.1 1.3 6.1L12 16.2 6.8 19.2l1.3-6.1L3.5 9l6.2-.3L12 3Z"></path>
+    </symbol>
+    <symbol id="shape-glow-star" viewBox="0 0 24 24">
+      <path d="M12 6l1.4 3.6L17 10l-3.6 1.4L12 15l-1.4-3.6L7 10l3.6-.4L12 6Z"></path>
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"></path>
+    </symbol>
+    <symbol id="shape-sparkles" viewBox="0 0 24 24">
+      <path d="M9 3l1.4 3.6L14 8l-3.6 1.4L9 13l-1.4-3.6L4 8l3.6-1.4L9 3Z"></path>
+      <path d="M18 13l1 2.6 2.6 1-2.6 1L18 20l-1-2.4-2.6-1 2.6-1L18 13Z"></path>
+    </symbol>
+    <symbol id="shape-heart" viewBox="0 0 24 24">
+      <path d="M12 20s-8-4.7-8-10.2C4 6.7 6.2 5 8.5 5c1.7 0 3.5 1.2 3.5 2.7C12 6.2 13.8 5 15.5 5 17.8 5 20 6.7 20 9.8 20 15.3 12 20 12 20Z"></path>
+    </symbol>
+    <symbol id="shape-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"></circle>
+    </symbol>
+    <symbol id="shape-square" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="1"></rect>
+    </symbol>
+    <symbol id="shape-triangle-up" viewBox="0 0 24 24">
+      <path d="M12 4 21 20H3L12 4Z"></path>
+    </symbol>
+    <symbol id="shape-triangle-down" viewBox="0 0 24 24">
+      <path d="M12 20 3 4h18l-9 16Z"></path>
+    </symbol>
+    <symbol id="shape-diamond" viewBox="0 0 24 24">
+      <path d="M12 3l9 9-9 9-9-9 9-9Z"></path>
+    </symbol>
+    <symbol id="shape-diamond-dot" viewBox="0 0 24 24">
+      <path d="M12 3l9 9-9 9-9-9 9-9Z"></path>
+      <circle cx="12" cy="12" r="2.5"></circle>
+      <path d="M12 6v2M12 16v2M6 12h2M16 12h2"></path>
+    </symbol>
+    <symbol id="shape-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+    </symbol>
+    <symbol id="shape-cloud" viewBox="0 0 24 24">
+      <path d="M6 18h11a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 0 7Z"></path>
+    </symbol>
+    <symbol id="shape-club" viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="3.2"></circle>
+      <circle cx="7" cy="14" r="3.2"></circle>
+      <circle cx="17" cy="14" r="3.2"></circle>
+      <path d="M12 9v11M9 20h6"></path>
+    </symbol>
+    <symbol id="shape-spade" viewBox="0 0 24 24">
+      <path d="M12 3C9 7 4 9 4 13a4 4 0 0 0 6.5 3.1L12 21l1.5-4.9A4 4 0 0 0 20 13c0-4-5-6-8-10Z"></path>
+      <path d="M12 16v5M9 21h6"></path>
+    </symbol>
+  </svg>
+
+  <header class="appbar">
+    <button class="brand" id="brandBtn" type="button" aria-label="Go to play">
+      <img class="brand__mark" src="icons/icon-192.png" alt="" width="32" height="32">
+      <span class="brand__text"><span>The Function</span><strong>After Hours</strong></span>
+    </button>
+    <div class="appbar__actions">
+      <button class="wallet-pill" id="walletBtn" type="button" aria-label="Open the shop">
+        <span class="wallet-pill__part"><span aria-hidden="true">🪙</span><b id="coinBalance">300</b></span>
+        <span class="wallet-pill__part"><span aria-hidden="true">💎</span><b id="gemBalance">25</b></span>
+      </button>
+      <button class="level-chip" id="profileChip" type="button" aria-label="Open your stats" title="Your level">
+        <span class="level-chip__ring" id="topRing"><span class="level-chip__avatar" id="topAvatar">💅</span></span>
+        <span class="level-chip__badge" id="topLevel">1</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+    <section class="view view-play is-active" id="view-play" data-view="play" aria-labelledby="playTitle">
+      <div id="street">
+        <div class="marquee">
+          <div class="drive" aria-hidden="true"></div>
+          <div class="trails" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h1 id="playTitle"><span>AFTER</span><span>HOURS</span><b>H E I S T</b></h1>
+          <button id="headliner" type="button" aria-label="Choose your crew"><span id="starArt"></span><span id="starName"></span></button>
+          <div class="orbit" aria-hidden="true">
+            <i class="orb orb-a"><b>7</b></i><i class="orb orb-b"><b>23</b></i><i class="orb orb-c"><b>58</b></i>
+          </div>
+          <button id="radio" type="button" aria-label="Toggle music" aria-pressed="true"><span class="radio-eq"><i></i><i></i><i></i><i></i></span> 98.7 FM</button>
+        </div>
+        <button id="gigBar" type="button" aria-label="Open residency and crew">
+          <span class="record" aria-hidden="true"></span>
+          <span class="cue"><small id="gigTag"></small><strong id="gigTask"></strong><span class="rail"><i id="gigFill"></i></span></span>
+          <span id="gigReward"></span>
+        </button>
+        <div class="room-title"><h2>City tour</h2><button id="trophy" type="button"></button></div>
+        <div class="rooms" id="packs" role="group" aria-label="Choose a district"></div>
+        <div class="run-ticket">
+          <div class="room-title"><h2 id="district"></h2><button type="button" id="passPill"><span id="passCount"></span> <span id="passLabel"></span></button></div>
+          <div class="segmented" role="radiogroup" aria-label="Game mode">
+            <button class="seg-btn" data-mode="classic" type="button" role="radio">Street</button>
+            <button class="seg-btn" data-mode="pattern" type="button" role="radio">Pattern</button>
+            <button class="seg-btn" data-mode="blackout" type="button" role="radio">Lockdown</button>
+          </div>
+          <div class="objective"><span id="mini" aria-hidden="true"></span><div><strong id="modeNote"></strong><span id="best"></span></div></div>
+          <button type="button" id="callStartBtn">Play</button>
+        </div>
+      </div>
+      <div class="live-head"><button id="pauseGame" aria-label="Pause round" type="button">Ⅱ</button><b id="target"></b><button id="liveMusic" aria-label="Toggle music" type="button">♫</button></div>
+      <div id="gigLive" aria-live="polite"><span id="sidekick"></span><div class="cue"><small id="liveSkill"></small><strong id="liveTask"></strong><span class="rail"><i id="liveFill"></i></span></div><div class="eq-live" aria-hidden="true"><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></div>
+      <section class="call-panel" id="callPanel" aria-labelledby="callTitle">
+        <div class="call-stage">
+          <div class="call-ring" id="callRing" aria-hidden="true">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="call-ring__ticks" cx="50" cy="50" r="47"></circle>
+              <circle class="call-ring__track" cx="50" cy="50" r="42"></circle>
+              <circle class="call-ring__progress" id="callRingProgress" cx="50" cy="50" r="42"></circle>
+            </svg>
+            <div class="call-ring__center">
+              <strong id="callToken">GO</strong>
+              <span id="callRingLabel">24 calls</span>
+            </div>
+          </div>
+          <div class="call-stage__body">
+            <div class="call-panel__head">
+              <p class="eyebrow" id="callEyebrow">Night shift</p>
+              <div class="call-panel__head-right">
+                <span class="call-clock" id="callClock" hidden><b id="callSeconds">7</b><span>s</span></span>
+                <span class="call-panel__badge" id="callBadge">1 🎟️</span>
+              </div>
+            </div>
+            <h2 class="call-panel__title" id="callTitle" aria-live="polite">Ready to run the city?</h2>
+            <p class="call-panel__copy" id="callCopy">The scanner calls one item. Find it on your card. Mark it before the clock runs out.</p>
+            <div class="call-pips" id="callPips" hidden aria-hidden="true"></div>
+            <div class="call-hype" id="callHype" hidden>
+              <span class="call-hype__label">Wanted</span>
+              <span class="wanted-stars" id="wantedStars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="call-hype__track"><span id="callHypeFill"></span></span>
+              <strong id="callHypeValue">×0</strong>
+            </div>
+            <div class="call-panel__meta">
+              <span class="call-tension" id="callTension" hidden>ONE AWAY</span>
+              <span class="call-combo" id="callCombo" hidden>Combo ×0</span>
+              <span class="call-progress" id="callProgress">1 ticket · 1 card</span>
+            </div>
+          </div>
+        </div>
+        <div class="call-timer" id="callTimer" hidden><span id="callTimerFill"></span></div>
+        <div class="call-panel__actions">
+          <button class="btn btn--ghost btn--dark btn--xs" id="callSkipBtn" type="button" hidden>Skip call</button>
+          <button class="icon-btn icon-btn--sm" id="callStopBtn" type="button" aria-label="Stop the night" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+      </section>
+
+      <div class="game-head">
+        <div class="game-meta">
+          <div class="stats" aria-live="polite">
+            <span class="stat"><strong id="markedCount">0</strong><span>/24</span></span>
+            <span class="stat"><strong id="lineCount">0</strong><span id="lineLabel">lines</span></span>
+          </div>
+          <div class="game-actions">
+            <button class="icon-btn icon-btn--sm" id="shareBtn" type="button" aria-label="Share this card" title="Share this card">
+              <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
+            </button>
+            <button class="icon-btn icon-btn--sm" id="printBtn" type="button" aria-label="Print this card" title="Print this card">
+              <svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>
+            </button>
+            <button class="btn btn--primary btn--xs" id="newCardBtn" type="button">New card</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="loop-rail" aria-label="Engagement rewards">
+        <button class="loop-chip loop-chip--pot" id="potChip" type="button" title="The score grows every run. Every fifth run win takes it.">
+          <span class="loop-chip__icon" aria-hidden="true">💰</span>
+          <span class="loop-chip__copy"><small>Score</small><strong id="potCoins">250</strong></span>
+          <span class="loop-chip__meta" id="potMeta">5 wins to drop</span>
+        </button>
+        <button class="loop-chip loop-chip--chest" id="chestChip" type="button" title="Every run fills the getaway stash. Wins fill it faster.">
+          <span class="loop-chip__icon" aria-hidden="true">💼</span>
+          <span class="loop-chip__copy"><small>Stash</small><strong id="chestCount">0 / 3</strong></span>
+          <span class="loop-chip__meta" id="chestMeta">3 more</span>
+        </button>
+        <button class="loop-chip loop-chip--streak" id="streakChip" type="button" title="Open your seven night rep calendar.">
+          <span class="loop-chip__icon" aria-hidden="true">🔥</span>
+          <span class="loop-chip__copy"><small>Rep</small><strong id="streakFlame">1 day</strong></span>
+          <span class="loop-chip__meta" id="firstWinMeta">+50 first score</span>
+        </button>
+      </div>
+
+      <div class="card" id="card" data-skin="classic">
+        <div class="card__top">
+          <span>Card <span id="cardNo">#000</span></span>
+          <span class="card__deck" id="cardDeck">The Job</span>
+          <span class="card__mode" id="cardMode">Street</span>
+        </div>
+        <div class="card__letters" aria-hidden="true"><span>H</span><span>E</span><span>I</span><span>S</span><span>T</span></div>
+        <div class="card__grid" id="grid" role="group" aria-label="Heist board squares"></div>
+        <div class="card__bottom">
+          <span>Free space = you made the crew</span>
+          <span id="cardWinNote">5 in a row = payday</span>
+        </div>
+      </div>
+
+      <button id="focus" disabled type="button"><span></span><strong>Spotlight</strong></button>
+      <div class="power-bar" aria-label="Power-ups">
+        <button class="power-chip" id="luckyBtn" type="button">
+          <span aria-hidden="true">✨</span> Lucky chip <b id="stampCount">2</b>
+        </button>
+        <button class="power-chip" id="boostBtn" type="button">
+          <span aria-hidden="true">⚡</span> <span id="boostLabel">2× XP</span>
+        </button>
+      </div>
+                <p class="under-card" id="underCard">Start a fast run, or just mark it myself.</p>
+
+      <div class="side-links">
+        <button class="link-btn" id="callFreeBtn" type="button">Free practice</button>
+        <button class="link-btn" id="lobbyBtn" hidden type="button">Back to city</button>
+        <button class="link-btn" id="helpBtn" type="button">How to play</button>
+      </div>
+      <section class="pick-panel" aria-label="District mastery">
+        <p class="pack-tagline" id="packTagline"></p>
+        <div class="mastery" id="masteryBox">
+          <div class="mastery__head">
+            <span id="masteryDeck">The Count turf</span>
+            <strong id="masteryLevel">0 pts</strong>
+          </div>
+          <div class="mastery__track"><span id="masteryFill"></span></div>
+          <p id="masteryNext">Run 3 nights for +75 coins.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-shop" data-view="shop" aria-labelledby="shopTitle">
+      <header class="view-head">
+        <p class="eyebrow">Spend it quiet</p>
+        <h1 class="view-title" id="shopTitle">The night market</h1>
+        <p class="view-sub">Cash, fits, luck. No questions.</p>
+      </header>
+
+      <section class="chrome-box" id="chromeBox" hidden>
+        <div class="chrome-demo" aria-hidden="true"><i>7</i><i>23</i><i>58</i></div>
+        <p class="eyebrow">Collector finish</p><h2>Liquid chrome</h2>
+        <p>Holographic daubs, an iridescent frame and a platinum caller ring. Cosmetic only. One purchase, yours to keep.</p>
+        <button type="button" id="tryChrome" hidden>Preview for one run · 1 ticket</button>
+        <button type="button" class="btn btn--lime" id="chromeBuy" hidden></button>
+        <button type="button" class="link-btn" id="restore">Restore purchases</button>
+        <p id="storeNote" role="status"></p>
+      </section>
+      <section class="stash panel" aria-label="Your balances">
+        <div class="stash__item"><span aria-hidden="true">🪙</span><div><strong id="shopCoins">300</strong><small>Coins</small></div></div>
+        <div class="stash__item"><span aria-hidden="true">💎</span><div><strong id="shopGems">25</strong><small>Gems</small></div></div>
+        <div class="stash__item"><span aria-hidden="true">✨</span><div><strong id="shopStamps">2</strong><small>Chips</small></div></div>
+        <div class="stash__item"><span aria-hidden="true">🎟️</span><div><strong id="shopPasses">5</strong><small>Tickets</small></div></div>
+      </section>
+
+      <section class="offer panel panel--flush" aria-labelledby="offerTitle">
+        <div class="offer__media">
+          <img src="img/offer-neon.jpg" alt="" width="1200" height="648" loading="eager" decoding="async">
+          <span class="offer__tag">One per night</span>
+        </div>
+        <div class="offer__body">
+          <div>
+            <p class="eyebrow">Nightly drop</p>
+            <h2 class="panel-title" id="offerTitle">The corner drop</h2>
+            <p class="offer__copy">🪙 500 coins · ✨ 3 chips · 🎟️ 2 tickets</p>
+          </div>
+          <div class="offer__price-row">
+            <button class="btn btn--primary btn--sm" id="buyOfferBtn" type="button">💎 99</button>
+            <span class="offer__timer" id="offerTimer">Ends in 00:00:00</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="shop-duo">
+        <section class="panel spin-teaser" aria-labelledby="spinTeaserTitle">
+          <p class="eyebrow">Free nightly</p>
+          <h2 class="panel-title" id="spinTeaserTitle">Spin the block</h2>
+          <p class="shop-copy" id="spinStatus">One free spin tonight.</p>
+          <div class="spin-teaser__wheel" aria-hidden="true"><span>★</span></div>
+          <button class="btn btn--lime btn--sm btn--wide" id="openSpinBtn" type="button">Spin</button>
+        </section>
+        <section class="panel drop-teaser" aria-labelledby="dropTitle">
+          <p class="eyebrow">Nightly cut</p>
+          <h2 class="panel-title" id="dropTitle">The cut</h2>
+          <p class="shop-copy" id="dropStatus">Cash, a ticket and XP.</p>
+          <div class="drop-teaser__gift" aria-hidden="true">💼</div>
+          <button class="btn btn--ghost btn--dark btn--sm btn--wide" id="shopDropBtn" type="button">Take it</button>
+        </section>
+      </div>
+
+      <section class="shop-section" aria-labelledby="skinsTitle">
+        <div class="panel-head">
+          <div><p class="eyebrow">Fits</p><h2 class="panel-title" id="skinsTitle">Card fits</h2></div>
+          <span class="panel-badge" id="skinCount">1 / 5</span>
+        </div>
+        <div class="skin-grid" id="skinGrid"></div>
+      </section>
+
+      <section class="shop-section" aria-labelledby="powersTitle">
+        <div class="panel-head">
+          <div><p class="eyebrow">A little help</p><h2 class="panel-title" id="powersTitle">Street kit</h2></div>
+        </div>
+        <div class="power-shop" id="powerShop"></div>
+      </section>
+
+      <section class="plus-card panel" aria-labelledby="plusTitle">
+        <div class="plus-card__top">
+          <p class="eyebrow">Membership</p>
+          <span class="plus-badge" id="plusBadge">PLUS</span>
+        </div>
+        <h2 class="panel-title" id="plusTitle">Function Plus</h2>
+        <p class="shop-copy" id="plusStatus">2× nightly coins. Extra spin. Extra nightly ticket. Gold badge.</p>
+        <button class="btn btn--gold btn--wide" id="plusBtn" type="button">Unlock · 💎 120</button>
+        <p class="fineprint">Use earned gems for 30 days. No auto-renewal.</p>
+      </section>
+
+      <p class="fineprint">The night market is a working preview. Balances and items stay on this device.</p>
+    </section>
+
+    <section class="view" id="view-pass" data-view="pass" aria-labelledby="passViewTitle">
+      <header class="view-head">
+        <p class="eyebrow">Nightly pass</p>
+        <h1 class="view-title" id="passViewTitle">The after hours pass</h1>
+        <p class="view-sub">Run. Stack. Take the city.</p>
+      </header>
+
+      <section class="pass-hero">
+        <img src="img/pass-neon.jpg" alt="" width="1200" height="648" loading="eager" decoding="async">
+        <div class="pass-hero__shade"></div>
+        <div class="pass-hero__copy">
+          <p class="eyebrow">Season 1</p>
+          <h2>THE FUNCTION<br><span>PASS</span></h2>
+          <p id="seasonTimer">Ends in 30 days</p>
+        </div>
+      </section>
+
+      <section class="panel season-card">
+        <div class="season-card__top">
+          <div><p class="eyebrow">Your progress</p><h2 class="modal-title" id="seasonTier">Tier 1</h2></div>
+          <span class="chip chip--lime" id="seasonXp">0 XP</span>
+        </div>
+        <div class="xp-track xp-track--lg"><span id="seasonFill"></span></div>
+        <div class="xp-caption"><span id="seasonNext">80 XP to Tier 2</span><span id="seasonPremiumState">Free track</span></div>
+        <button class="btn btn--gold btn--wide" id="unlockPassBtn" type="button">Unlock premium · 💎 100</button>
+      </section>
+
+      <section class="panel" aria-labelledby="questsTitle">
+        <div class="panel-head">
+          <div><p class="eyebrow">Tonight only</p><h2 class="panel-title" id="questsTitle">Jobs</h2></div>
+          <span class="panel-badge" id="questCount">0 / 3</span>
+        </div>
+        <div class="quest-list" id="questList"></div>
+      </section>
+
+      <section class="panel weekly-panel" aria-labelledby="weeklyTitle">
+        <div class="panel-head">
+          <div><p class="eyebrow">The long game</p><h2 class="panel-title" id="weeklyTitle">Weekly jobs</h2></div>
+          <span class="panel-badge" id="weeklyCount">0 / 3</span>
+        </div>
+        <div class="quest-list" id="weeklyList"></div>
+        <p class="weekly-note" id="weeklyNote">Resets Monday · 3 jobs. 3 paydays.</p>
+      </section>
+
+      <section class="shop-section" aria-labelledby="tiersTitle">
+        <div class="panel-head">
+          <div><p class="eyebrow">Rewards</p><h2 class="panel-title" id="tiersTitle">The track</h2></div>
+          <span class="panel-badge" id="tierCount">0 / 16</span>
+        </div>
+        <div class="pass-track" id="passTrack"></div>
+      </section>
+      <p class="fineprint">Unlock with earned gems. All rewards stay in the game.</p>
+    </section>
+
+    <section class="view" id="view-stats" data-view="stats" aria-labelledby="statsTitle">
+      <header class="view-head">
+        <p class="eyebrow">Your city record</p>
+        <h1 class="view-title" id="statsTitle">The receipts</h1>
+        <p class="view-sub">Every card, every score, saved on this device.</p>
+      </header>
+
+      <section class="level-card panel">
+        <div class="level-card__main">
+          <span class="avatar-ring avatar-ring--lg" id="statsRing"><span class="avatar avatar--lg" id="statsAvatar">💅</span></span>
+          <div class="level-card__identity">
+            <h2 id="statsName">Function Friend</h2>
+            <p id="statsLevelLine">Level 1 · 0 XP</p>
+          </div>
+          <span class="streak-pill" id="statsStreak">🔥 0</span>
+        </div>
+        <div class="xp-track xp-track--lg"><span id="statsXpFill"></span></div>
+        <div class="xp-caption"><span id="statsXpNote">100 XP to Level 2</span><span id="statsXpTotal">0 XP</span></div>
+      </section>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🎉</span>
+          <strong id="statBingos">0</strong>
+          <span>Heists</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">📏</span>
+          <strong id="statLines">0</strong>
+          <span>Lines won</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">✅</span>
+          <strong id="statMarks">0</strong>
+          <span>Squares marked</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🎟️</span>
+          <strong id="statCards">1</strong>
+          <span>Cards dealt</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">📣</span>
+          <strong id="statRounds">0</strong>
+          <span>Runs won</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🔥</span>
+          <strong id="statCombo">0</strong>
+          <span>Best combo</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🌟</span>
+          <strong id="statGolden">0</strong>
+          <span>Big scores</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🧰</span>
+          <strong id="statChests">0</strong>
+          <span>Stashes cracked</span>
+        </div>
+      </div>
+
+      <details id="playLog" class="panel"><summary>On-device play report</summary><div id="logData"></div></details>
+      <section class="panel chart-panel" aria-labelledby="activityTitle">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">This week</p>
+            <h2 class="panel-title" id="activityTitle">Activity</h2>
+          </div>
+          <span class="panel-badge" id="weekTotal">0 squares</span>
+        </div>
+        <div class="chart" id="activityChart" aria-hidden="true"></div>
+        <div class="chart-labels" id="chartLabels" aria-hidden="true"></div>
+        <p class="chart-empty" id="chartEmpty" hidden>No marks yet. Go touch a card.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="achTitle">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Flex zone</p>
+            <h2 class="panel-title" id="achTitle">Achievements</h2>
+          </div>
+          <span class="panel-badge" id="achCount">0 / 14</span>
+        </div>
+        <div class="ach-grid" id="achGrid"></div>
+      </section>
+
+      <p class="fineprint">Screenshots not required. The receipts are already here.</p>
+    </section>
+
+    <section class="view" id="view-settings" data-view="settings" aria-labelledby="settingsTitle">
+      <header class="view-head">
+        <p class="eyebrow">Make it yours</p>
+        <h1 class="view-title" id="settingsTitle">Vibe check</h1>
+        <p class="view-sub">Name, sound, look and the whole setup.</p>
+      </header>
+
+      <section class="panel profile-panel" aria-labelledby="profileTitle">
+        <div class="profile-panel__top">
+          <span class="avatar-ring avatar-ring--lg"><span class="avatar avatar--lg" id="settingsAvatar">💅</span></span>
+          <div class="profile-panel__name">
+            <p class="eyebrow" id="profileTitle">Your name</p>
+            <input class="name-input" id="nameInput" maxlength="18" autocomplete="nickname" placeholder="Night Runner" aria-label="Your name">
+          </div>
+        </div>
+        <p class="eyebrow avatar-label">Pick an avatar</p>
+        <div class="avatar-picker" id="avatarPicker" role="group" aria-label="Choose an avatar"></div>
+        <div class="xp-caption"><span id="settingsLevelLine">Level 1</span><span id="settingsXpNote">0 / 100 XP</span></div>
+        <div class="xp-track"><span id="settingsXpFill"></span></div>
+      </section>
+
+      <section class="panel settings-list" aria-label="Preferences">
+        <button class="setting-row" id="soundRow" type="button" role="switch" aria-checked="true">
+          <span class="setting-row__icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-sound"></use></svg>
+          </span>
+          <span class="setting-row__copy"><strong>Sound effects</strong><small>Caller voice, pops, bells and horns.</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <button class="setting-row" id="musicRow" type="button" role="switch" aria-checked="true">
+          <span class="setting-row__icon" aria-hidden="true">♫</span>
+          <span class="setting-row__copy"><strong>98.7 FM</strong><small>Original beats that build with your combo.</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <button class="setting-row" id="hapticsRow" type="button" role="switch" aria-checked="true">
+          <span class="setting-row__icon" aria-hidden="true">📳</span>
+          <span class="setting-row__copy"><strong>Haptics</strong><small>Small buzz when you stamp a square.</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <button class="setting-row" id="motionRow" type="button" role="switch" aria-checked="false">
+          <span class="setting-row__icon" aria-hidden="true">🌀</span>
+          <span class="setting-row__copy"><strong>Reduce motion</strong><small>Calm the cards, confetti and ticker.</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <div class="setting-row setting-row--static">
+          <span class="setting-row__icon" aria-hidden="true">🌗</span>
+          <span class="setting-row__copy"><strong>Theme</strong><small>Sunset or after hours.</small></span>
+          <div class="theme-toggle" role="radiogroup" aria-label="Theme">
+            <button class="theme-btn" data-theme="light" type="button" role="radio" aria-checked="false">☀️ Sunset</button>
+            <button class="theme-btn is-active" data-theme="dark" type="button" role="radio" aria-checked="true">🌙 Night</button>
+          </div>
+        </div>
+        <div class="setting-row setting-row--static">
+          <span class="setting-row__icon" aria-hidden="true">🎙️</span>
+          <span class="setting-row__copy"><strong>Host voice</strong><small>English first (optional Español).</small></span>
+          <div class="theme-toggle" role="radiogroup" aria-label="Host voice language">
+            <button class="theme-btn is-active" data-voice-lang="en" type="button" role="radio" aria-checked="true">EN</button>
+            <button class="theme-btn" data-voice-lang="es" type="button" role="radio" aria-checked="false">ES</button>
+            <button class="theme-btn" data-voice-lang="off" type="button" role="radio" aria-checked="false">Off</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel settings-list" aria-label="App actions">
+        <button class="setting-row" id="helpBtn2" type="button">
+          <span class="setting-row__icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-help"></use></svg>
+          </span>
+          <span class="setting-row__copy"><strong>How to play</strong><small>The whole night shift, explained.</small></span>
+          <svg class="icon setting-row__chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </button>
+        <button class="setting-row" id="installBtn" type="button">
+          <span class="setting-row__icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-install"></use></svg>
+          </span>
+          <span class="setting-row__copy"><strong id="installLabel">Install app</strong><small id="installNote">Add it to your home screen. Works offline.</small></span>
+          <svg class="icon setting-row__chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </button>
+        <button class="setting-row" id="printBtn2" type="button">
+          <span class="setting-row__icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-print"></use></svg>
+          </span>
+          <span class="setting-row__copy"><strong>Print this card</strong><small>Paper mode for the crew.</small></span>
+          <svg class="icon setting-row__chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </button>
+      </section>
+
+      <section class="panel settings-list" aria-label="Reset">
+        <button class="setting-row setting-row--danger" id="resetBtn" type="button">
+          <span class="setting-row__icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-reset"></use></svg>
+          </span>
+          <span class="setting-row__copy"><strong>Reset progress</strong><small>Clear the card, XP, cash, fits and rep.</small></span>
+          <svg class="icon setting-row__chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </button>
+      </section>
+
+      <p class="fineprint">After Hours: Heist<br>Crime-city board rush for the night shift.<br>Progress syncs with your private iCloud when enabled.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main navigation">
+    <button class="tab is-active" type="button" data-nav="play" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+      <span>Play</span>
+    </button>
+    <button class="tab" type="button" data-nav="shop">
+      <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
+      <span class="tab__dot" id="shopDot"></span>
+      <span>Shop</span>
+    </button>
+    <button class="tab" type="button" data-nav="pass">
+      <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+      <span class="tab__dot" id="passDot"></span>
+      <span>Pass</span>
+    </button>
+    <button class="tab" type="button" data-nav="stats">
+      <svg class="icon" aria-hidden="true"><use href="#i-stats"></use></svg>
+      <span>Stats</span>
+    </button>
+    <button class="tab" type="button" data-nav="settings">
+      <svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="moment" id="moment" aria-hidden="true">
+    <span class="moment__burst"></span>
+    <div class="moment__inner">
+      <p class="moment__kicker" id="momentKicker">Big score</p>
+      <strong class="moment__title" id="momentTitle">Payday</strong>
+      <span class="moment__sub" id="momentSub">Clean hit · cash in</span>
+    </div>
+  </div>
+
+  <div class="getaway" id="getaway" role="dialog" aria-modal="true" aria-labelledby="getawayKicker" aria-describedby="getawaySub" aria-hidden="true">
+    <div class="getaway__inner">
+      <p class="getaway__kicker" id="getawayKicker">Line cleared</p>
+      <p class="getaway__title">Getaway</p>
+      <p class="getaway__sub" id="getawaySub">Cops in the dust.</p>
+      <div class="getaway__frame">
+        <svg class="getaway__art" viewBox="0 40 400 170" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="gaSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c0e30"></stop>
+              <stop offset="1" stop-color="#080510"></stop>
+            </linearGradient>
+            <linearGradient id="gaBeam" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffe9b0" stop-opacity=".32"></stop>
+              <stop offset="1" stop-color="#ffe9b0" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="210" fill="url(#gaSky)"></rect>
+          <circle cx="342" cy="58" r="24" fill="#ffe9b0" opacity=".06"></circle>
+          <circle cx="342" cy="58" r="13" fill="#ffe9b0" opacity=".16"></circle>
+
+          <g fill="#1b0f2c">
+            <path d="M0 152v-44h24V90h18v18h22v-12h26v56H0Z"></path>
+            <path d="M82 152V96h20V78h16v18h24V84h18v68H82Z"></path>
+            <path d="M272 152V104h22V82h18v22h24v-16h20v64H272Z"></path>
+            <path d="M356 152V70h16v-10h12v10h16v82H356Z"></path>
+          </g>
+          <g fill="#ffd166" opacity=".32">
+            <rect x="8" y="116" width="5" height="6"></rect>
+            <rect x="20" y="116" width="5" height="6"></rect>
+            <rect x="8" y="128" width="5" height="6"></rect>
+            <rect x="20" y="128" width="5" height="6"></rect>
+            <rect x="38" y="100" width="5" height="6"></rect>
+            <rect x="50" y="100" width="5" height="6"></rect>
+            <rect x="38" y="112" width="5" height="6"></rect>
+            <rect x="92" y="106" width="5" height="6"></rect>
+            <rect x="104" y="106" width="5" height="6"></rect>
+            <rect x="92" y="118" width="5" height="6"></rect>
+            <rect x="104" y="130" width="5" height="6"></rect>
+            <rect x="286" y="112" width="5" height="6"></rect>
+            <rect x="298" y="112" width="5" height="6"></rect>
+            <rect x="286" y="124" width="5" height="6"></rect>
+            <rect x="310" y="94" width="5" height="6"></rect>
+            <rect x="322" y="94" width="5" height="6"></rect>
+            <rect x="366" y="82" width="4" height="5"></rect>
+            <rect x="366" y="96" width="4" height="5"></rect>
+            <rect x="380" y="82" width="4" height="5"></rect>
+            <rect x="380" y="96" width="4" height="5"></rect>
+          </g>
+          <g fill="#5cf2d6" opacity=".22">
+            <rect x="56" y="88" width="4" height="5"></rect>
+            <rect x="128" y="98" width="4" height="5"></rect>
+            <rect x="252" y="112" width="4" height="5"></rect>
+            <rect x="338" y="78" width="4" height="5"></rect>
+          </g>
+
+          <rect y="152" width="400" height="58" fill="#0a0712"></rect>
+          <path d="M0 153h400" stroke="#2a1c3d" stroke-width="2"></path>
+          <path d="M0 186h400" stroke="#2a2236" stroke-width="2" stroke-dasharray="30 22" opacity=".8"></path>
+          <path d="M0 200h400" stroke="#16101f"></path>
+
+          <g class="getaway__cop" transform="translate(6 -6)">
+            <ellipse cx="76" cy="166" rx="62" ry="6" fill="#000" opacity=".5"></ellipse>
+            <path d="M14 164v-10c0-4 3-7 7-7h8l8-12c2-3 5-4 8-4h36c3 0 6 1 8 4l8 12h9c4 0 7 3 7 7v10H14Z" fill="#e4dff0"></path>
+            <path d="M44 147h42l5 8H37l7-8Z" fill="#171322"></path>
+            <rect x="20" y="150" width="94" height="6" fill="#171322"></rect>
+            <text x="67" y="149.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="5" font-weight="700" letter-spacing=".4" fill="#e4dff0">POLICE</text>
+            <rect x="42" y="131" width="34" height="5" rx="2.4" fill="#0e0b16"></rect>
+            <rect class="getaway__siren getaway__siren--red" x="42" y="130" width="15" height="4.4" rx="2" fill="#ff3d6e"></rect>
+            <rect class="getaway__siren getaway__siren--blue" x="59" y="130" width="15" height="4.4" rx="2" fill="#53c9ff"></rect>
+            <circle class="getaway__siren-glow getaway__siren-glow--red" cx="49.5" cy="131" r="8" fill="#ff3d6e" opacity=".38"></circle>
+            <circle class="getaway__siren-glow getaway__siren-glow--blue" cx="66.5" cy="131" r="8" fill="#53c9ff" opacity=".38"></circle>
+            <rect x="112" y="151" width="9" height="4" rx="2" fill="#ffe9b0"></rect>
+            <path d="M127 154h36l-6 9h-30Z" fill="url(#gaBeam)"></path>
+            <circle cx="39" cy="166" r="10.5" fill="#07060c"></circle>
+            <circle cx="39" cy="166" r="4.8" fill="#3b4354"></circle>
+            <circle cx="103" cy="166" r="10.5" fill="#07060c"></circle>
+            <circle cx="103" cy="166" r="4.8" fill="#3b4354"></circle>
+          </g>
+
+          <g class="getaway__speed" fill="none" stroke-linecap="round">
+            <path d="M120 172h60" stroke="#5cf2d6" stroke-width="2" opacity=".7"></path>
+            <path d="M96 182h84" stroke="#ff2e88" stroke-width="2" opacity=".6"></path>
+            <path d="M128 190h48" stroke="#ffd166" stroke-width="2" opacity=".7"></path>
+            <path d="M150 160h38" stroke="#5cf2d6" stroke-width="1.5" opacity=".4"></path>
+            <path d="M104 154h52" stroke="#d7ff4a" stroke-width="2" opacity=".5"></path>
+            <path d="M138 196h76" stroke="#6fe3ff" stroke-width="2" opacity=".55"></path>
+          </g>
+
+          <g class="getaway__car-rev">
+            <g class="getaway__car">
+              <ellipse cx="248" cy="179" rx="100" ry="7" fill="#000" opacity=".55"></ellipse>
+              <path d="M148 170v-8c0-6 4-10 11-11l27-3 22-24c3-4 7-6 12-6h38c5 0 9 2 12 6l20 24 27 3c7 1 11 5 11 11v8H148Z" fill="#111a24" stroke="#3e5062" stroke-width="1.4"></path>
+              <path d="M218 146l16-20h18v20h-34Z" fill="#6fe3ff" opacity=".2"></path>
+              <path d="M258 126h16l16 20h-32v-20Z" fill="#6fe3ff" opacity=".18"></path>
+              <path d="M156 156h172" stroke="#5cf2d6" stroke-width="1.4" opacity=".38"></path>
+              <path d="M158 171h172" stroke="#ff2e88" stroke-width="3" stroke-linecap="round" opacity=".65"></path>
+              <path d="M168 147h26" stroke="#0a0d12" stroke-width="5" stroke-linecap="round"></path>
+              <rect x="320" y="150" width="10" height="5" rx="2" fill="#ffe9b0"></rect>
+              <rect x="148" y="150" width="8" height="5" rx="2" fill="#ff3d6e"></rect>
+              <path d="M330 152h54l-10 12h-44Z" fill="url(#gaBeam)"></path>
+              <circle cx="188" cy="170" r="16" fill="#05060a"></circle>
+              <circle cx="188" cy="170" r="8.5" fill="#2c3644"></circle>
+              <circle cx="188" cy="170" r="3" fill="#a5b4c4"></circle>
+              <circle cx="308" cy="170" r="16" fill="#05060a"></circle>
+              <circle cx="308" cy="170" r="8.5" fill="#2c3644"></circle>
+              <circle cx="308" cy="170" r="3" fill="#a5b4c4"></circle>
+            </g>
+          </g>
+
+          <g fill="#c9bfd6">
+            <circle class="getaway__burnout getaway__burnout--1" cx="156" cy="168" r="15" opacity=".38"></circle>
+            <circle class="getaway__burnout getaway__burnout--2" cx="176" cy="174" r="19" opacity=".34"></circle>
+            <circle class="getaway__burnout getaway__burnout--3" cx="140" cy="162" r="13" opacity=".3"></circle>
+          </g>
+
+          <g transform="translate(0 173)">
+            <g class="getaway__crew getaway__crew--1">
+              <g transform="scale(1.3)">
+                <circle cx="0" cy="-44" r="8" fill="#17222f" stroke="#8ff7e8" stroke-width="1.8"></circle>
+                <path d="M-9 -45.5h18" stroke="#d7ff4a" stroke-width="2.6" stroke-linecap="round"></path>
+                <path d="M-7 -35h14l4 15-3 4-1 16h-4l1-14h-5l-2 14h-4l2-16-2-3Z" fill="#17222f" stroke="#8ff7e8" stroke-width="1.8"></path>
+                <path d="M5 -30l11 7" stroke="#17222f" stroke-width="5" stroke-linecap="round"></path>
+                <path d="M-5 -30l-9 6" stroke="#17222f" stroke-width="5" stroke-linecap="round"></path>
+                <circle cx="19" cy="-18" r="8" fill="#ffd166"></circle>
+                <circle cx="19" cy="-18" r="8" fill="none" stroke="#0b0f16" stroke-width="1.2"></circle>
+                <path d="M15 -26l4-2 4 2" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round"></path>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0 174)">
+            <g class="getaway__crew getaway__crew--2">
+              <g transform="scale(1.22)">
+                <circle cx="0" cy="-44" r="8" fill="#17222f" stroke="#8ff7e8" stroke-width="1.8"></circle>
+                <path d="M-9 -48h18" stroke="#ff7ab0" stroke-width="2.6" stroke-linecap="round"></path>
+                <path d="M-7 -35h14l4 15-3 4-1 16h-4l1-14h-5l-2 14h-4l2-16-2-3Z" fill="#17222f" stroke="#8ff7e8" stroke-width="1.8"></path>
+                <path d="M5 -30l11 7" stroke="#17222f" stroke-width="5" stroke-linecap="round"></path>
+                <path d="M-5 -30l-9 6" stroke="#17222f" stroke-width="5" stroke-linecap="round"></path>
+                <circle cx="19" cy="-18" r="8" fill="#6fe3ff"></circle>
+                <circle cx="19" cy="-18" r="8" fill="none" stroke="#0b0f16" stroke-width="1.2"></circle>
+                <path d="M15 -26l4-2 4 2" fill="none" stroke="#6fe3ff" stroke-width="2.2" stroke-linecap="round"></path>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0 172)">
+            <g class="getaway__crew getaway__crew--3">
+              <g transform="scale(1.36)">
+                <circle cx="0" cy="-44" r="8" fill="#17222f" stroke="#8ff7e8" stroke-width="1.8"></circle>
+                <path d="M-9 -46.5h18" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"></path>
+                <path d="M-7 -35h14l4 15-3 4-1 16h-4l1-14h-5l-2 14h-4l2-16-2-3Z" fill="#17222f" stroke="#8ff7e8" stroke-width="1.8"></path>
+                <path d="M5 -30l11 7" stroke="#17222f" stroke-width="5" stroke-linecap="round"></path>
+                <path d="M-5 -30l-9 6" stroke="#17222f" stroke-width="5" stroke-linecap="round"></path>
+                <circle cx="19" cy="-18" r="8" fill="#d7ff4a"></circle>
+                <circle cx="19" cy="-18" r="8" fill="none" stroke="#0b0f16" stroke-width="1.2"></circle>
+                <path d="M15 -26l4-2 4 2" fill="none" stroke="#d7ff4a" stroke-width="2.2" stroke-linecap="round"></path>
+              </g>
+            </g>
+          </g>
+
+          <g fill="#b9aec9">
+            <circle class="getaway__dust getaway__dust--1" cx="26" cy="158" r="21" opacity=".48"></circle>
+            <circle class="getaway__dust getaway__dust--2" cx="62" cy="148" r="25" opacity=".44"></circle>
+            <circle class="getaway__dust getaway__dust--3" cx="100" cy="160" r="22" opacity=".46"></circle>
+            <circle class="getaway__dust getaway__dust--4" cx="128" cy="150" r="17" opacity=".4"></circle>
+            <circle class="getaway__dust getaway__dust--5" cx="46" cy="170" r="16" opacity=".36"></circle>
+          </g>
+
+          <g class="getaway__loot">
+            <rect x="248" y="118" width="5" height="8" rx="1" fill="#ffd166" style="--dx:-64px;--dy:-58px"></rect>
+            <rect x="276" y="126" width="5" height="8" rx="1" fill="#d7ff4a" style="--dx:-28px;--dy:-70px"></rect>
+            <rect x="300" y="116" width="5" height="8" rx="1" fill="#ffd166" style="--dx:24px;--dy:-56px"></rect>
+            <rect x="262" y="144" width="5" height="8" rx="1" fill="#ff3d8b" style="--dx:-52px;--dy:-26px"></rect>
+            <rect x="322" y="140" width="5" height="8" rx="1" fill="#ffd166" style="--dx:40px;--dy:-34px"></rect>
+          </g>
+        </svg>
+        <span class="getaway__glare" aria-hidden="true"></span>
+      </div>
+      <div class="getaway__meta">
+        <span class="getaway__chip" id="getawayCoins">+25 coins</span>
+        <span class="getaway__chip getaway__chip--xp" id="getawayXp">+15 XP</span>
+      </div>
+      <button class="getaway__skip" id="getawaySkip" type="button" aria-label="Tap anywhere to skip. Enter or Space also works.">Tap anywhere to skip</button>
+    </div>
+  </div>
+
+  <dialog class="modal" id="receiptDialog">
+    <div class="modal-card"><p>Screenshot your scorecard to share it.</p>
+    <img id="receiptImage" alt="Your After Hours scorecard" style="width:100%;max-height:62dvh;object-fit:contain">
+    <button type="button" class="btn btn--wide btn--lime" data-close>Done</button></div>
+  </dialog>
+  <dialog class="modal" id="encore" aria-labelledby="riffTitle">
+    <div class="modal-card">
+      <button type="button" class="icon-btn modal-close" aria-label="Close" data-close>✕</button>
+      <span class="studio-tag" id="riffNumber"></span>
+      <h2 id="riffTitle">Play it back</h2>
+      <p>Repeat the sequence for a Lucky chip and 2 gems. Take your time. No ticket needed.</p>
+      <strong role="status" id="riffStatus"></strong>
+      <div id="pads"><button type="button">1</button><button type="button">2</button><button type="button">3</button></div>
+      <div id="riffHint" aria-live="polite"></div>
+      <div class="riff-tools"><button id="riffReplay" type="button">Replay</button><button id="riffHelp" type="button">Show sequence</button></div>
+      <button class="btn btn--wide btn--lime" type="button" data-close>Back to city</button>
+    </div>
+  </dialog>
+  <dialog class="modal" id="studio" aria-labelledby="studioTitle">
+    <div class="modal-card">
+      <div id="studioHeader"><button class="icon-btn modal-close" type="button" data-close aria-label="Close">✕</button>
+      <span class="studio-tag" id="vol"></span><h2 id="studioTitle">The residency</h2></div>
+      <button type="button" class="remix" id="encoreStart" hidden></button>
+      <div id="route"></div>
+      <div class="booking"><strong id="gigName"></strong><span id="story"></span><div id="listGoals"></div>
+      <button id="book" type="button"></button></div>
+      <h3>Pick your crew</h3>
+      <div id="roster"></div>
+      <div id="skill"></div>
+      <h3>Record crate</h3><div id="records"></div>
+      <p id="crateInfo"></p>
+    </div>
+  </dialog>
+  <dialog class="modal" id="tourDialog" aria-labelledby="tourTitle">
+    <div class="modal-card"><button class="icon-btn modal-close" type="button" data-close aria-label="Close">✕</button>
+      <p class="eyebrow">City tour</p><h2 id="tourTitle" class="modal-title">Own the night</h2>
+      <p class="modal-copy">Earn a star in each district for winning, winning with a 5-hit combo, and winning without a miss or Lucky Chip. Collect all 15 for the Aurora finish.</p>
+      <div id="tourList"></div><button type="button" id="aurora" class="btn btn--wide btn--lime" hidden>Wear Aurora</button>
+    </div>
+  </dialog>
+  <dialog class="modal" id="pauseDialog" aria-labelledby="pauseTitle" data-permanent>
+    <div class="modal-card"><h2 class="modal-title" id="pauseTitle">On pause</h2>
+    <p class="modal-copy">Four matches charge Spotlight. Use it to reveal the current tile and add two seconds.</p>
+    <button type="button" class="btn btn--wide btn--lime" id="resume">Resume</button>
+    <button type="button" class="link-btn" id="quit">End run · Ticket spent</button></div>
+  </dialog>
+  <dialog class="modal" id="dailyDialog" aria-labelledby="dailyTitle">
+    <div class="modal-card daily-card">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow">Nightly cut</p>
+      <div class="gift-big" aria-hidden="true">💼</div>
+      <h2 class="modal-title" id="dailyTitle">Come get your cut</h2>
+      <p class="modal-copy">Day <strong id="dailyStreak">1</strong> on the grind.</p>
+      <div class="reward-row">
+        <span class="reward" id="dailyXp">+15 XP</span>
+        <span class="reward">🪙 +<span id="dailyCoins">60</span></span>
+        <span class="reward">🎟️ +<span id="dailyPasses">1</span></span>
+        <span class="reward" id="dailyGemsChip" hidden>💎 +<span id="dailyGems">0</span></span>
+        <span class="reward" id="dailyStampsChip" hidden>✨ +<span id="dailyStamps">0</span></span>
+      </div>
+      <p class="fineprint" id="dailyPassNote" hidden></p>
+      <div class="daily-track" id="dailyTrack" aria-label="Seven day login calendar"></div>
+      <p class="daily-track__note">Day 7 is the big score. Missing a night breaks the run. A rep shield saves it.</p>
+      <p class="fineprint" id="dailyShieldNote" hidden>🛡️ A Rep Shield will save your run.</p>
+      <button class="btn btn--primary btn--wide" id="claimDailyBtn" type="button">Take the cut</button>
+      <p class="fineprint">One cut a night. Come back tomorrow to keep the run.</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="bingoDialog" aria-labelledby="bingoTitle">
+    <div class="modal-card celebration">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow" id="bingoKicker">Line complete</p>
+      <h2 class="celebration__title" id="bingoTitle">HEIST!</h2>
+      <p class="celebration__text" id="bingoText">Row 3 is done. Clean line, no witnesses.</p>
+      <div id="rating" hidden></div>
+      <button type="button" id="gigRecap" hidden></button>
+      <button type="button" id="encoreWin" class="remix" hidden>♫ Play the encore · Free</button>
+      <button class="link-btn" id="trialEnd" type="button" hidden>Preview ended · View Liquid Chrome in shop</button>
+      <div class="celebration__meta">
+        <span class="chip chip--lime" id="bingoLines">Row 3</span>
+        <span class="chip chip--gold" id="bingoXp">+15 XP</span>
+        <span class="chip chip--pink" id="bingoCoins">+25 🪙</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--primary" id="bingoKeepBtn" type="button">Keep playing</button>
+        <button class="btn btn--ghost btn--dark" id="bingoShareBtn" type="button">Share result</button>
+      </div>
+      <button class="link-btn" id="bingoNewBtn" type="button">Run a new card</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="chestDialog" aria-labelledby="chestTitle">
+    <div class="modal-card chest-card">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow">Crew stash</p>
+      <div class="chest-graphic" id="chestGraphic" aria-hidden="true">
+        <span class="chest-graphic__glow"></span>
+        <span class="chest-graphic__box">💼</span>
+      </div>
+      <h2 class="modal-title" id="chestTitle">Getaway stash</h2>
+      <p class="modal-copy" id="chestCopy">Every run fills it. Crack it and see what fell in.</p>
+      <p class="chest-progress" id="chestProgress">3 / 3 · ready</p>
+      <div class="chest-reward" id="chestReward" hidden></div>
+      <button class="btn btn--lime btn--wide" id="openChestBtn" type="button">Crack the stash</button>
+      <p class="fineprint">Every run fills the stash. Wins fill it faster. All rewards stay in the game.</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="passDialog" aria-labelledby="passDialogTitle">
+    <div class="modal-card pass-card">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow">Nightly tickets</p>
+      <div class="pass-big" aria-hidden="true">🎟️</div>
+      <h2 class="modal-title" id="passDialogTitle">Need another ticket?</h2>
+      <p class="modal-copy"><strong id="passDialogCount">0 / 5</strong> tickets. One ticket starts each Night Shift run.</p>
+      <p class="pass-timer" id="passTimer">Next ticket in --:--</p>
+      <div class="pass-options">
+        <button class="btn btn--primary btn--wide" id="passGemBtn" type="button">1 ticket · 💎 8</button>
+        <button class="btn btn--ghost btn--dark btn--wide" id="passCoinBtn" type="button">1 ticket · 🪙 150</button>
+      </div>
+      <button class="link-btn" id="passShopBtn" type="button">Get more in the shop</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="spinDialog" aria-labelledby="spinTitle">
+    <div class="modal-card spin-card">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow">Nightly spin</p>
+      <h2 class="modal-title" id="spinTitle">Spin the block</h2>
+      <div class="wheel-stage">
+        <div class="wheel-pointer" aria-hidden="true">▼</div>
+        <div class="wheel" id="wheel">
+          <div class="wheel__labels" id="wheelLabels"></div>
+          <span class="wheel__hub" aria-hidden="true">★</span>
+        </div>
+      </div>
+      <p class="spin-result" id="spinResult">One free spin tonight.</p>
+      <button class="btn btn--primary btn--wide" id="spinBtn" type="button">Spin free</button>
+      <p class="fineprint">Rewards stay in the game.</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="modal-card help-card">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow">The rules</p>
+      <h2 class="modal-title" id="helpTitle">How to play</h2>
+      <p class="modal-copy">Tap the called tile before time runs out. Street needs any line. Pattern needs every gold target. Lockdown needs all 24. Charge Spotlight with hits to reveal a tile and add two seconds.</p>
+      <ol class="steps">
+        <li><span class="steps__num">1</span><div><strong>Start the night</strong><p>One ticket deals a fresh card. The scanner calls one item.</p></div></li>
+        <li><span class="steps__num">2</span><div><strong>Find it. Mark it.</strong><p>Find the same item on your card and tap it. The first wrong tap costs 0.9 seconds and breaks your combo unless Ace saves it.</p></div></li>
+        <li><span class="steps__num">3</span><div><strong>Pick your crew</strong><p>Tap the portrait. Nova rewinds an expired call, Ace protects your combo and Vee gives you more time. Switch perks at level 3.</p></div></li>
+        <li><span class="steps__num">4</span><div><strong>Book a gig</strong><p>Tap the spinning record to select the right district. Clear gigs for encores and finish a venue to unlock a new track.</p></div></li>
+        <li><span class="steps__num">5</span><div><strong>Run it back</strong><p>Marks and wins pay cash and XP. Win streaks add bonus cash and tickets.</p></div></li>
+      </ol>
+      <p class="help-note">Free practice uses no tickets and gives no rewards. Spend earned coins on tickets, fits and street kit. Check the Pass tab for jobs.</p>
+      <button class="btn btn--primary btn--wide" type="button" data-close>Got it</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="resetDialog" aria-labelledby="resetTitle">
+    <div class="modal-card">
+      <p class="eyebrow">Start over</p>
+      <h2 class="modal-title" id="resetTitle">Reset everything?</h2>
+      <p class="modal-copy">This clears your card, XP, stats, rep, cash, gems, fits, pass progress and achievements on this device. There is no undo.</p>
+      <div class="modal-actions">
+        <button class="btn btn--danger" id="confirmResetBtn" type="button">Reset it</button>
+        <button class="btn btn--ghost btn--dark" type="button" data-close>Keep my stuff</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="installDialog" aria-labelledby="installTitle">
+    <div class="modal-card install-card">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <p class="eyebrow">Home screen energy</p>
+      <h2 class="modal-title" id="installTitle">Add it to your phone</h2>
+      <div class="install-steps" id="installSteps"></div>
+      <button class="btn btn--primary btn--wide" type="button" data-close>Got it</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">This game needs JavaScript. Turn it on to run the night.</div>
+  </noscript>
+
+  <script src="data.js?v=63"></script>
+  <script src="night.js?v=63"></script>
+  <script src="crew.js?v=63"></script>
+  <script src="fx.js?v=63"></script>
+  <script src="app.js?v=63"></script>
+  <script src="vault.js?v=63"></script>
+  <script src="heist.js?v=63"></script>
+  <script src="hooks.js?v=63"></script>
+  <script src="arcade.js?v=63"></script>
+</body>
+</html>

@@ -1,0 +1,804 @@
+/* AAA Heist Upgrades: Rival Crew Race, Fever Mode, Slam Climax, Turf Empire, High-Roller 2-Board */
+.board-toggle{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-bottom:10px;
+}
+.board-toggle button{
+  padding:8px 6px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(16,9,32,.78);
+  color:#cfc5eb;
+  font:700 12px/1.15 "DM Sans",sans-serif;
+  cursor:pointer;
+}
+.board-toggle button.is-active{
+  background:linear-gradient(135deg,#ff2e88,#8b5cff);
+  border-color:#ff78cb;
+  color:#fff;
+  box-shadow:0 0 12px rgba(255,46,136,.35);
+}
+.board-toggle button b{
+  display:inline-block;
+  margin-left:3px;
+  padding:1px 5px;
+  border-radius:999px;
+  background:#d7ff4a;
+  color:#11061e;
+  font-size:10px;
+}
+
+.turf-bar{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:10px 0;
+  padding:10px 12px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,209,102,.14),rgba(92,242,214,.09) 60%,rgba(14,8,28,.92));
+  border:1px solid rgba(255,209,102,.38);
+}
+.turf-bar__actions{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  width:100%;
+}
+.turf-bar__actions .turf-bar__btn{
+  width:100%;
+  text-align:center;
+}
+.turf-bar__info{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  cursor:pointer;
+}
+.turf-bar__icon{font-size:20px;line-height:1}
+.turf-bar__info strong{
+  display:block;
+  color:#ffd166;
+  font-size:13px;
+  letter-spacing:.3px;
+}
+.turf-bar__info small{
+  display:block;
+  color:#cfc5eb;
+  font-size:11px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.turf-bar__btn{
+  flex:0 0 auto;
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid rgba(215,255,74,.5);
+  background:rgba(215,255,74,.14);
+  color:#d7ff4a;
+  font:800 11px/1 "DM Sans",sans-serif;
+  letter-spacing:.4px;
+  cursor:pointer;
+}
+.turf-bar__btn.is-ready{
+  background:linear-gradient(135deg,#d7ff4a,#5cf2d6);
+  color:#0a0614;
+  border-color:transparent;
+}
+
+body.is-live-round #turfBar,
+body.manual #turfBar{
+  display:none !important;
+}
+#rivalBar,#dualDock,#cardBWrap{
+  grid-column:1 / -1;
+}
+body.is-live-round #card,
+body.is-live-round #cardBWrap{
+  display:flex;
+  flex-direction:column;
+  aspect-ratio:auto;
+  width:min(100%,max(230px,calc(var(--usable) - 410px)));
+  margin:0 auto;
+  padding:6px;
+}
+body.is-live-round #card #grid{
+  height:auto;
+  aspect-ratio:1;
+}
+body.is-live-round #cardBWrap{
+  border-radius:20px;
+  border:1px solid rgba(92,242,214,.6);
+  background:rgba(12,7,24,.94);
+  box-shadow:0 8px 32px rgba(3,3,13,.78);
+}
+body.is-live-round #cardBWrap .card__top{
+  display:none !important;
+}
+.rival-bar{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin:0;
+}
+.rival-bar[hidden],.fever-tag[hidden],.heist-slam[hidden],.chain-cash-btn[hidden],.dual-dock[hidden],.card-b-wrap[hidden],.heist-recap-badge[hidden]{
+  display:none !important;
+}
+.rival-pill{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 8px;
+  border-radius:8px;
+  background:rgba(14,8,28,.86);
+  border:1px solid rgba(255,255,255,.14);
+  border-left:3px solid var(--rc,#5cf2d6);
+  font-size:11px;
+  color:#e9e2ff;
+}
+.rival-pill b{font-weight:800;letter-spacing:.4px}
+.rival-pill i{font-style:normal;font-weight:700;color:#a89ec9;font-size:10px}
+.rival-pill.is-hot{
+  border-color:#ff2e88;
+  background:rgba(255,46,136,.22);
+}
+.rival-pill.is-hot i{color:#ffd166}
+.rival-pill.is-done{opacity:.55}
+.rival-pill.is-done i{color:#ff5d7a}
+
+.fever-tag{
+  position:absolute;
+  top:6px;
+  right:10px;
+  z-index:4;
+  padding:3px 9px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#ff2e88,#ffd166,#5cf2d6);
+  color:#0a0614;
+  font:800 10px/1.1 "DM Sans",sans-serif;
+  letter-spacing:.6px;
+}
+body.is-fever #card,
+body.is-fever #cardBWrap{
+  box-shadow:0 0 0 2px #ffd166,0 0 24px rgba(255,46,136,.55),0 0 36px rgba(92,242,214,.35);
+}
+
+.heist-slam{
+  position:fixed;
+  left:12px;
+  right:12px;
+  bottom:max(14px,env(safe-area-inset-bottom));
+  z-index:9999;
+  max-width:440px;
+  margin:0 auto;
+  padding:12px;
+  border-radius:18px;
+  background:linear-gradient(160deg,#240a2c,#0d061c);
+  border:2px solid #d7ff4a;
+  box-shadow:0 12px 36px rgba(0,0,0,.78),0 0 24px rgba(215,255,74,.38);
+}
+.heist-slam__bar{
+  height:5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.16);
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.heist-slam__bar i{
+  display:block;
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#d7ff4a,#ff2e88);
+  transform-origin:left;
+}
+@keyframes slam-drain{
+  from{transform:scaleX(1)}
+  to{transform:scaleX(0)}
+}
+.heist-slam__btns{
+  display:grid;
+  grid-template-columns:1.25fr 1fr;
+  gap:8px;
+}
+.heist-slam__btns .btn{
+  padding:12px 8px;
+  font-size:13px;
+}
+.chain-cash-btn{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:max(14px,env(safe-area-inset-bottom));
+  z-index:9998;
+  max-width:360px;
+  margin:0 auto;
+  box-shadow:0 8px 26px rgba(0,0,0,.7);
+}
+
+.dual-dock{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin:4px 0 6px;
+}
+.dual-dock button{
+  padding:7px 8px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(15,8,30,.88);
+  color:#cfc5eb;
+  font:800 12px/1 "DM Sans",sans-serif;
+  letter-spacing:.5px;
+  cursor:pointer;
+}
+.dual-dock button.is-active{
+  background:linear-gradient(135deg,#5cf2d6,#8b5cff);
+  color:#0a0614;
+  border-color:transparent;
+}
+.dual-dot{
+  display:inline-block;
+  margin-left:5px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:#ff2e88;
+  color:#fff;
+  font-size:10px;
+}
+.grid-b{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+}
+.cell-b{
+  aspect-ratio:1;
+  border-radius:10px;
+  border:1px solid rgba(92,242,214,.25);
+  background:radial-gradient(ellipse at top,#35284d,#181330 80%);
+  color:#f3eeff;
+  font:700 9px/1.1 "DM Sans",sans-serif;
+  padding:3px 2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  text-align:center;
+  cursor:pointer;
+}
+.cell-b__icon{width:22px;height:22px;color:#5cf2d6}
+.cell-b:nth-child(3n) .cell-b__icon{color:#ff2e88}
+.cell-b:nth-child(3n+1) .cell-b__icon{color:#ffd166}
+.cell-b.is-marked .cell-b__icon{color:#15000c}
+.cell-b__lbl{font-size:8px;text-transform:uppercase;letter-spacing:.2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell-b__num{font:700 18px/1 Anton,sans-serif;color:#fff}
+.cell-b.is-free strong{font:700 13px/1 Anton,sans-serif;letter-spacing:.4px}
+.cell-b.is-free small{font-size:8px;letter-spacing:.4px}
+.cell-b.is-hot{
+  border-color:#5cf2d6;
+  box-shadow:inset 0 0 12px rgba(92,242,214,.45),0 0 12px rgba(92,242,214,.55);
+}
+.cell-b.is-marked,.cell-b.is-free{
+  background:linear-gradient(145deg,#ff72ab,#ff2e88);
+  color:#15000c;
+  border-color:#ffd166;
+  font-weight:800;
+}
+
+.heist-recap-badge{
+  margin:10px 0 2px;
+  padding:7px 10px;
+  border-radius:10px;
+  background:rgba(255,209,102,.14);
+  border:1px solid rgba(255,209,102,.4);
+  color:#ffd166;
+  font:700 12px/1.35 "DM Sans",sans-serif;
+  text-align:center;
+}
+
+.empire-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.empire-row{
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(92,242,214,.22);
+}
+.empire-row__head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.empire-row__icon{font-size:22px;line-height:1}
+.empire-row__copy{flex:1;min-width:0}
+.empire-row__copy strong{display:block;font-size:13px;color:#fff}
+.empire-row__copy strong small{color:#ffd166;margin-left:4px;font-weight:700}
+.empire-row__copy > small{display:block;font-size:11px;color:#a89ec9;margin-top:2px}
+#empireDialog .modal-card{max-height:84vh;overflow-y:auto}
+@media (max-height:620px){
+  .rival-bar{margin:0;gap:4px}
+  .rival-pill{padding:2px 5px;font-size:9px}
+  body.is-live-round #card,
+  body.is-live-round #cardBWrap{width:min(100%,max(204px,calc(var(--usable) - 370px)));padding:4px}
+  body.is-live-round #focus,
+  body.is-live-round .power-bar{height:40px}
+  body.is-live-round #view-play.is-active{row-gap:3px}
+}
+
+/* ---------------- Traditional Bingo Familiarity + High-Contrast Calm Readability ---------------- */
+
+/* Calm background behind live board so numbers stay razor-sharp */
+body.is-live-round .backdrop,
+body.is-live-round .city-canvas,
+body.is-live-round .stage-lights{
+  opacity:.16 !important;
+}
+
+/* Color-coded H-E-I-S-T column headers */
+.card__letters span:nth-child(1){background:linear-gradient(180deg,#ff2e88,#b3125b);border-color:#ff7ab5;color:#fff}
+.card__letters span:nth-child(2){background:linear-gradient(180deg,#00c9a7,#007d73);border-color:#6fffe9;color:#fff}
+.card__letters span:nth-child(3){background:linear-gradient(180deg,#f5b700,#b37700);border-color:#ffe47a;color:#14091e}
+.card__letters span:nth-child(4){background:linear-gradient(180deg,#8b5cff,#5224c7);border-color:#c6adff;color:#fff}
+.card__letters span:nth-child(5){background:linear-gradient(180deg,#9be600,#5d8f00);border-color:#d7ff4a;color:#11081c}
+
+/* Glossy classic bingo caller ball inside #callRing */
+#callPanel .call-ring{
+  background:radial-gradient(circle at 32% 28%,#fff 0%,#ff4f9a 28%,#a10e52 88%);
+  border:3px solid rgba(255,255,255,.8);
+}
+#callPanel .call-ring[data-group="h"]{background:radial-gradient(circle at 32% 28%,#ffe0ee 0%,#ff2e88 34%,#8f0c48 92%)}
+#callPanel .call-ring[data-group="e"]{background:radial-gradient(circle at 32% 28%,#d8fff8 0%,#00c9a7 34%,#00635b 92%)}
+#callPanel .call-ring[data-group="i"]{background:radial-gradient(circle at 32% 28%,#fff7d1 0%,#f5b700 34%,#996100 92%)}
+#callPanel .call-ring[data-group="s"]{background:radial-gradient(circle at 32% 28%,#ede3ff 0%,#8b5cff 34%,#431aa8 92%)}
+#callPanel .call-ring[data-group="t"]{background:radial-gradient(circle at 32% 28%,#f1ffd1 0%,#94dc00 34%,#4a7000 92%)}
+#callPanel .call-ring__inner{
+  width:62px;
+  height:62px;
+  border-radius:50%;
+  background:#fffdf8;
+  color:#130a22;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.22);
+}
+#callPanel .call-ring__value{
+  color:#120820 !important;
+  font:400 30px/1 Anton,sans-serif !important;
+  text-shadow:none !important;
+}
+#callPanel .call-ring__tag{
+  color:#ff2e88 !important;
+  font:800 11px/1 "DM Sans",sans-serif !important;
+  letter-spacing:.08em;
+}
+
+/* Rolling 5-ball called history strip */
+.ball-history{
+  position:absolute;
+  top:92px;
+  left:112px;
+  display:flex;
+  gap:4px;
+  align-items:center;
+  z-index:3;
+}
+.hist-ball{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:2px 6px;
+  border-radius:999px;
+  font:800 10px/1.1 "DM Sans",sans-serif;
+  background:#22183b;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.25);
+  opacity:.78;
+}
+.hist-ball.is-now{opacity:1;transform:scale(1.06);border-color:#fff}
+.hist-ball--h{background:#b8165f}
+.hist-ball--e{background:#007d73}
+.hist-ball--i{background:#b87d00;color:#fff}
+.hist-ball--s{background:#5a2ad6}
+.hist-ball--t{background:#588500}
+body.is-fever .ball-history{top:28px}
+
+/* Crisp, effortless-to-read number tiles & circular daub chips */
+#card{position:relative}
+#card #grid{position:relative;z-index:1}
+#card #grid .cell--number{
+  background:#17122b !important;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 3px 0 #080414;
+  position:relative;
+}
+#card #grid .cell--number .cell__group{
+  display:none;
+}
+#card #grid .cell--number .cell__number{
+  font:400 clamp(21px,7.5cqw,31px)/1 Anton,sans-serif !important;
+  color:#ffffff !important;
+  stroke:none !important;
+  filter:none !important;
+  text-shadow:0 2px 0 rgba(0,0,0,.45);
+  letter-spacing:.02em;
+}
+#card #grid .cell--number.is-near-line:not(.is-marked){
+  border-color:#ffd166;
+  box-shadow:inset 0 0 12px rgba(255,209,102,.32),0 3px 0 #080414;
+}
+#card #grid .cell--number.is-marked{
+  background:radial-gradient(circle at 38% 32%,#ff78b8 0%,#ff2e88 46%,#a60d52 100%) !important;
+  border:2px solid #ffd166 !important;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.45),0 0 12px rgba(255,46,136,.45);
+}
+#card #grid .cell--number.is-marked .cell__number{
+  color:#ffffff !important;
+  text-shadow:0 2px 3px rgba(15,2,12,.65);
+}
+#card #grid .cell--number.is-in-line{
+  background:radial-gradient(circle at 38% 32%,#fff2a6 0%,#ffb703 55%,#c46d00 100%) !important;
+  border:2px solid #ffffff !important;
+}
+#card #grid .cell--number.is-in-line .cell__number{
+  color:#15071f !important;
+  text-shadow:none;
+}
+
+/* Animated glowing crossing-line SVG overlay across winning rows/cols/diagonals */
+.line-overlay{
+  position:absolute;
+  left:6px;
+  right:6px;
+  bottom:6px;
+  top:calc(6px + 30px);
+  width:calc(100% - 12px);
+  height:calc(100% - 42px);
+  pointer-events:none;
+  z-index:5;
+  overflow:visible;
+}
+.cross-glow{
+  stroke:#ff2e88;
+  stroke-width:4.4;
+  stroke-linecap:round;
+  opacity:.72;
+  stroke-dasharray:150;
+  stroke-dashoffset:150;
+  animation:cross-draw .42s ease-out forwards;
+}
+.cross-core{
+  stroke:#fff6c2;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-dasharray:150;
+  stroke-dashoffset:150;
+  animation:cross-draw .42s ease-out forwards;
+}
+@keyframes cross-draw{
+  to{stroke-dashoffset:0}
+}
+
+/* ---------------- Boss Fights & Street Missions ---------------- */
+body.is-live-round #bossLobbyBar,
+body.manual #bossLobbyBar{
+  display:none !important;
+}
+.boss-lobby{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:10px 0 6px;
+  padding:10px 12px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,46,136,.24),rgba(160,12,62,.18) 55%,rgba(16,6,26,.94));
+  border:1px solid rgba(255,46,136,.58);
+}
+.boss-lobby__copy{min-width:0}
+.boss-lobby__copy strong{
+  display:block;
+  color:#fff;
+  font-size:13px;
+  letter-spacing:.35px;
+}
+.boss-lobby__copy small{
+  display:block;
+  color:#ffd166;
+  font-size:11px;
+  margin-top:2px;
+}
+.boss-lobby__btn{
+  flex:0 0 auto;
+  padding:9px 12px;
+  border-radius:10px;
+  border:0;
+  background:linear-gradient(135deg,#ff2e88,#ff6b35);
+  color:#fff;
+  font:800 11px/1 "DM Sans",sans-serif;
+  letter-spacing:.5px;
+  cursor:pointer;
+  box-shadow:0 0 14px rgba(255,46,136,.42);
+}
+.turf-bar__btn--missions{
+  position:relative;
+  border-color:rgba(92,242,214,.48);
+  background:rgba(92,242,214,.12);
+  color:#5cf2d6;
+}
+.mission-dot{
+  position:absolute;
+  top:-3px;
+  right:-3px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#ff2e88;
+  border:1.5px solid #0a0614;
+}
+.mission-bar{
+  height:5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  margin-top:6px;
+  overflow:hidden;
+}
+.mission-bar i{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#5cf2d6,#d7ff4a);
+}
+
+#bossBar{grid-column:1 / -1}
+.boss-bar[hidden]{display:none !important}
+.boss-bar{
+  padding:6px 10px;
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(255,46,136,.25),rgba(18,7,30,.95));
+  border:1px solid #ff2e88;
+}
+.boss-bar__top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11px;
+  font-weight:800;
+  color:#fff;
+  margin-bottom:4px;
+}
+.boss-bar__top span{color:#ffd166}
+.boss-bar__track{
+  height:7px;
+  border-radius:999px;
+  background:rgba(255,255,255,.14);
+  overflow:hidden;
+}
+.boss-bar__track i{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#ff2e88,#ffd166);
+  transition:width .22s ease;
+}
+body.is-boss-fight #card{
+  border-color:#ff2e88 !important;
+  box-shadow:0 0 0 2px rgba(255,46,136,.65),0 0 28px rgba(255,46,136,.38);
+}
+#missionsDialog .modal-card,#dailyHeistDialog .modal-card{max-height:84vh;overflow-y:auto}
+
+/* Boss Portraits, Recoil, Taunts & Signature Board Attacks */
+.boss-lobby__art{
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+  border-radius:11px;
+  overflow:hidden;
+  border:1.5px solid rgba(255,209,102,.55);
+  box-shadow:0 0 12px rgba(255,46,136,.4);
+}
+.boss-art{display:block;width:100%;height:100%}
+.boss-bar__wrap{display:flex;align-items:center;gap:10px}
+.boss-bar__pic{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:10px;
+  overflow:hidden;
+  border:1.5px solid #ffd166;
+}
+.boss-bar__pic.is-recoil{animation:boss-hit .32s ease-out}
+@keyframes boss-hit{
+  0%{transform:scale(1.14) rotate(-8deg)}
+  40%{transform:scale(.9) rotate(6deg)}
+  100%{transform:none}
+}
+.boss-bar__main{flex:1;min-width:0}
+.boss-taunt{
+  margin-top:3px;
+  font:700 10.5px/1.2 "DM Sans",sans-serif;
+  color:#5cf2d6;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#card #grid .cell--number.is-boss-locked{
+  border:2px solid #ff2e88 !important;
+  box-shadow:inset 0 0 14px rgba(255,46,136,.5);
+}
+#card #grid .cell--number.is-boss-locked::after{
+  content:"🔒";
+  position:absolute;
+  top:2px;
+  right:3px;
+  font-size:11px;
+}
+#card #grid .cell--number.is-boss-jackpot{
+  border:2px solid #ffd166 !important;
+  box-shadow:inset 0 0 16px rgba(255,209,102,.55),0 0 14px rgba(255,209,102,.55);
+}
+#card #grid .cell--number.is-boss-jackpot::after{
+  content:"🎰";
+  position:absolute;
+  top:2px;
+  right:3px;
+  font-size:11px;
+}
+body.is-signal-jam .card__letters{
+  animation:sig-jam .22s linear 5;
+}
+@keyframes sig-jam{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-4px)}
+  75%{transform:translateX(4px)}
+}
+
+/* Daily Heist Button & Leaderboard */
+.turf-bar__btn--daily{
+  border-color:rgba(255,209,102,.55);
+  background:rgba(255,209,102,.14);
+  color:#ffd166;
+}
+.daily-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:10px;
+}
+.daily-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 12px;
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  font:700 13px/1.2 "DM Sans",sans-serif;
+  color:#e9e2ff;
+}
+.daily-row strong{color:#5cf2d6}
+.daily-row.is-me{
+  background:rgba(215,255,74,.14);
+  border-color:#d7ff4a;
+  color:#fff;
+}
+.daily-row.is-me strong{color:#d7ff4a}
+
+/* ---------------- Bigger, Commanding Live Playscreen ---------------- */
+body.is-live-round #app{
+  max-width:min(680px, 98vw) !important;
+  padding:0 6px !important;
+}
+body.is-live-round #view-play.is-active{
+  row-gap:clamp(4px, 0.85dvh, 10px) !important;
+  padding:max(env(safe-area-inset-top), 4px) 0 max(env(safe-area-inset-bottom), 4px) !important;
+}
+body.is-live-round .live-head{height:36px !important}
+body.is-live-round .live-head button{width:40px;height:36px}
+body.is-live-round #gigLive{min-height:36px !important;padding:0 8px 0 3px !important}
+body.is-live-round #sidekick{width:38px;height:40px}
+body.is-live-round #callPanel{
+  height:132px !important;
+  padding:7px 11px !important;
+}
+body.is-live-round #callPanel .call-stage{
+  grid-template-columns:80px minmax(0, 1fr) !important;
+  height:92px !important;
+  gap:10px !important;
+}
+body.is-live-round #callPanel .call-ring{
+  width:80px !important;
+  height:80px !important;
+  min-width:0 !important;
+  aspect-ratio:1 !important;
+  padding:0 !important;
+}
+body.is-live-round .ball-history{
+  top:76px !important;
+  left:98px !important;
+}
+body.is-live-round.is-fever .ball-history{top:26px !important}
+body.is-live-round #card,
+body.is-live-round #cardBWrap{
+  width:min(100%, max(220px, calc(var(--usable) - 376px))) !important;
+  padding:8px !important;
+  border-radius:22px !important;
+}
+body.is-live-round #card #grid{
+  gap:clamp(5px, 1.3vw, 9px) !important;
+}
+body.is-live-round #card #grid .cell--number .cell__number{
+  font:400 clamp(24px, 8.2cqw, 36px)/1 Anton,sans-serif !important;
+}
+body.is-live-round #focus,
+body.is-live-round .power-bar{height:44px !important}
+@media (max-height:620px){
+  body.is-live-round #callPanel{height:108px !important;padding:4px 9px !important}
+  body.is-live-round #callPanel .call-stage{grid-template-columns:64px minmax(0,1fr) !important;height:74px !important}
+  body.is-live-round #callPanel .call-ring{width:64px !important;height:64px !important}
+  body.is-live-round .ball-history{top:60px !important;left:80px !important}
+  body.is-live-round #card,
+  body.is-live-round #cardBWrap{width:min(100%, max(204px, calc(var(--usable) - 325px))) !important;padding:4px !important}
+  body.is-live-round #focus,
+  body.is-live-round .power-bar{height:36px !important}
+}
+
+/* Keep bottom tabbar cleanly above scrolling lobby panels & keep win dialog buttons always reachable */
+.tabbar{
+  z-index:60 !important;
+  background:rgba(10,6,20,.96) !important;
+  border-color:rgba(155,123,255,.28) !important;
+  box-shadow:0 16px 40px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+/* Sleek pill styling for Collector Finish Restore button (removes awkward underline) */
+.chrome-box #restore{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 18px !important;
+  margin-left:8px;
+  border-radius:999px !important;
+  border:1px solid rgba(255,255,255,.26) !important;
+  background:rgba(255,255,255,.08) !important;
+  color:#f5eeff !important;
+  text-decoration:none !important;
+  font-weight:700;
+  font-size:13px;
+  vertical-align:middle;
+}
+.chrome-box #restore:hover{background:rgba(255,255,255,.15) !important}
+/* Crisp high-contrast header avatar ring */
+.level-chip__ring{
+  background:radial-gradient(circle at 30% 25%, rgba(155,123,255,.42), rgba(20,14,38,.92)) !important;
+  border:1.5px solid rgba(92,242,214,.55) !important;
+  box-shadow:0 0 12px rgba(92,242,214,.25);
+}
+.level-chip__avatar{filter:brightness(1.2) drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+#studioJukeboxBtn{
+  width:100%;
+  margin:10px 0 4px;
+  min-height:44px;
+  border-radius:12px;
+  border:1px solid rgba(92,242,214,.42);
+  background:linear-gradient(90deg,rgba(92,242,214,.16),rgba(155,123,255,.2));
+  color:#fff;
+  font:800 12px/1 var(--font-body);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+#bingoDialog .modal-card{max-height:86dvh;overflow-y:auto}
+#bingoDialog .celebration__title{margin:4px 0}
+#bingoDialog .modal-actions{margin-top:10px}
+/* Wallet pop when flying coins arrive */
+#walletBtn.is-coin-pop{animation:coin-pop .24s ease-out}
+@keyframes coin-pop{
+  0%{transform:scale(1)}
+  45%{transform:scale(1.12)}
+  100%{transform:scale(1)}
+}
+
+
+
